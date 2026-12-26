@@ -15,115 +15,65 @@
       justify-content: space-between;
       overflow-x: hidden;
     }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-    }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; }
     .header h1 { font-size: 24px; letter-spacing: 1px; }
     .icon-btn {
-      background: rgba(255,255,255,0.12);
-      border: none;
-      color: #fff;
-      width: 40px; height: 40px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer;
     }
-    .hero {
-      text-align: center;
-      padding: 0 20px;
-      position: relative;
-    }
+    .hero { text-align: center; padding: 0 20px; }
     .greeting { text-align: left; margin-bottom: 10px; }
     .greeting p { font-size: 14px; color: #c7d2fe; }
     .greeting h2 { font-size: 26px; margin-top: 2px; }
     .avatar-box {
-      width: 210px; height: 240px;
-      margin: 0 auto 12px;
-      border-radius: 28px;
-      overflow: hidden;
-      border: 2px solid rgba(165, 180, 252, 0.45);
+      width: 210px; height: 240px; margin: 0 auto 12px; border-radius: 28px;
+      overflow: hidden; border: 2px solid rgba(165, 180, 252, 0.45);
       box-shadow: 0 0 30px rgba(99, 102, 241, 0.45);
-      background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center;
     }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
     .status-text { font-size: 14px; color: #a5b4fc; min-height: 22px; margin-bottom: 10px; }
-    .chips {
-      display: flex; justify-content: center; gap: 10px;
-      padding: 0 16px; margin-bottom: 14px;
-    }
+    .chips { display: flex; justify-content: center; gap: 10px; padding: 0 16px; margin-bottom: 14px; }
     .chip {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 8px 16px; border-radius: 20px;
-      font-size: 13px; color: #fff; cursor: pointer;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 16px; border-radius: 20px; font-size: 13px; color: #fff; cursor: pointer;
     }
-    .cards {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 10px; padding: 0 16px; margin-bottom: 14px;
-    }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; margin-bottom: 14px; }
     .card {
-      background: rgba(255,255,255,0.12);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 12px 10px;
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); border-radius: 18px;
+      padding: 12px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.15);
     }
     .card small { display: block; font-size: 11px; color: #c7d2fe; margin-bottom: 4px; }
     .card strong { font-size: 16px; display: block; }
     .card span { font-size: 11px; color: #e0e7ff; }
     .chat-box {
-      margin: 0 16px 10px;
-      padding: 10px 14px;
-      background: rgba(0,0,0,0.28);
-      border-radius: 16px;
-      display: flex; gap: 8px; align-items: center;
+      margin: 0 16px 10px; padding: 10px 14px; background: rgba(0,0,0,0.28);
+      border-radius: 16px; display: flex; gap: 8px; align-items: center;
     }
-    .chat-box input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: #fff; font-size: 14px;
-    }
-    .chat-box button {
-      background: #6366f1; border: none; color: #fff;
-      padding: 8px 14px; border-radius: 12px; cursor: pointer;
-    }
+    .chat-box input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 14px; }
+    .chat-box button { background: #6366f1; border: none; color: #fff; padding: 8px 14px; border-radius: 12px; cursor: pointer; }
     .reply-area {
-      margin: 0 16px 10px; padding: 10px 12px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 14px; font-size: 14px;
-      min-height: 40px; color: #f8fafc;
+      margin: 0 16px 10px; padding: 10px 12px; background: rgba(255,255,255,0.1);
+      border-radius: 14px; font-size: 14px; min-height: 44px; color: #f8fafc;
     }
     .bottom-nav {
-      background: rgba(20, 16, 52, 0.9);
-      padding: 12px 18px;
+      background: rgba(20, 16, 52, 0.9); padding: 12px 18px;
       display: flex; justify-content: space-between; align-items: center;
       border-top: 1px solid rgba(255,255,255,0.12);
     }
     .nav-item { text-align: center; font-size: 11px; color: #c7d2fe; cursor: pointer; }
     .mic-btn {
-      width: 62px; height: 62px; border-radius: 50%;
-      border: 4px solid #38bdf8;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #fff; font-size: 24px;
-      margin-top: -30px;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.7);
-      cursor: pointer;
+      width: 62px; height: 62px; border-radius: 50%; border: 4px solid #38bdf8;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-size: 24px;
+      margin-top: -30px; box-shadow: 0 0 22px rgba(56, 189, 248, 0.7); cursor: pointer;
     }
     .mic-btn.listening { animation: pulse 1s infinite; background: #ef4444; border-color: #fca5a5; }
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-      100% { transform: scale(1); }
-    }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
   </style>
 </head>
 <body>
   <div class="header">
-    <button class="icon-btn" onclick="alert('Sitara AI v1.0')">☰</button>
+    <button class="icon-btn" onclick="alert('Sitara AI v1.1')">☰</button>
     <h1>Sitara</h1>
     <button class="icon-btn" onclick="setApiKey()">⚙️</button>
   </div>
@@ -146,21 +96,9 @@
   </div>
 
   <div class="cards">
-    <div class="card">
-      <small>Mausam</small>
-      <strong>22°C</strong>
-      <span>Clear</span>
-    </div>
-    <div class="card">
-      <small>Aaj</small>
-      <strong id="todayDay">--</strong>
-      <span id="todayDate">--</span>
-    </div>
-    <div class="card">
-      <small>Mood</small>
-      <strong>Happy</strong>
-      <span>Sob bhalo</span>
-    </div>
+    <div class="card"><small>Mausam</small><strong>22°C</strong><span>Clear</span></div>
+    <div class="card"><small>Aaj</small><strong id="todayDay">--</strong><span id="todayDate">--</span></div>
+    <div class="card"><small>Mood</small><strong>Happy</strong><span>Sob bhalo</span></div>
   </div>
 
   <div class="reply-area" id="replyBox">Namaskar Golap! Mic-e tap kore ba niche likhe kotha bolo.</div>
@@ -185,8 +123,17 @@
     document.getElementById('todayDay').innerText = now.getDate();
     document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
 
+    let loadedVoices = [];
+    function loadVoices() {
+      loadedVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
     function setApiKey() {
-      const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
+      const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
       if (key !== null) {
         localStorage.setItem('gemini_key', key.trim());
         alert('API Key save hoye geche!');
@@ -198,11 +145,19 @@
       window.speechSynthesis.cancel();
       const msg = new SpeechSynthesisUtterance(text);
       msg.lang = 'bn-IN';
-      msg.rate = 0.98;
-      msg.pitch = 1.1;
-      const voices = window.speechSynthesis.getVoices();
-      const femaleBn = voices.find(v => v.lang.includes('bn') && /female|google/i.test(v.name));
-      if (femaleBn) msg.voice = femaleBn;
+      msg.rate = 0.92;  // Ektu dhire ar natural
+      msg.pitch = 1.05; // Normal female tone
+
+      if (!loadedVoices.length) loadVoices();
+      const bnVoice =
+        loadedVoices.find(v => v.lang === 'bn-IN' && /google|female|wavenet|neural/i.test(v.name)) ||
+        loadedVoices.find(v => v.lang === 'bn-IN') ||
+        loadedVoices.find(v => v.lang.startsWith('bn'));
+
+      if (bnVoice) {
+        msg.voice = bnVoice;
+        msg.lang = bnVoice.lang;
+      }
       window.speechSynthesis.speak(msg);
     }
 
@@ -211,12 +166,11 @@
       const statusText = document.getElementById('statusText');
       statusText.innerText = 'Bhabchhi...';
       replyBox.innerText = 'Uttar toiri hochhe...';
-
       localStorage.setItem('last_topic', question);
 
-      const apiKey = localStorage.getItem('gemini_key');
+      const apiKey = (localStorage.getItem('gemini_key') || '').trim();
       if (!apiKey) {
-        const fallback = `Tumi bolle: "${question}". Asol AI uttorer jonno uporer ⚙️ icon-e tap kore tomar free Gemini API Key bosiye nao!`;
+        const fallback = 'Prothome uporer ⚙️ icon-e tap kore tomar Gemini API Key bosiye nao.';
         replyBox.innerText = fallback;
         statusText.innerText = 'Ready';
         speakBengali(fallback);
@@ -224,20 +178,30 @@
       }
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `Tumi Sitara, Golap-er misti Bangla female personal AI assistant. Choto ar sohoj Bangla-y uttor dao. Proshno: ${question}` }] }]
+            contents: [{
+              parts: [{ text: `Tumi Sitara, Golap-er misti Bangla female personal AI assistant. Sudhu sohoj ar choto Bangla-y (Bangla lipite) uttor dao. Proshno: ${question}` }]
+            }]
           })
         });
         const data = await res.json();
+
+        if (!res.ok) {
+          const errMsg = data?.error?.message || 'API error';
+          replyBox.innerText = 'Error: ' + errMsg;
+          statusText.innerText = 'Error';
+          return;
+        }
+
         const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Dukkhito, ekhon uttor dite parlam na.';
         replyBox.innerText = answer;
         statusText.innerText = 'Ready';
         speakBengali(answer);
       } catch (e) {
-        replyBox.innerText = 'Internet ba API Key check koro.';
+        replyBox.innerText = 'Internet ba API connection-e somossa hoyeche.';
         statusText.innerText = 'Error';
       }
     }
@@ -258,7 +222,7 @@
 
     function startVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert('Tomar browser voice recognition support kore na. Chrome use koro.'); return; }
+      if (!SpeechRec) { alert('Chrome browser use koro.'); return; }
       const rec = new SpeechRec();
       rec.lang = 'bn-IN';
       const micBtn = document.getElementById('micBtn');
