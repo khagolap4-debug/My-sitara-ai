@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sitara AI - Personal Assistant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: linear-gradient(160deg, #1b1546, #3d2c8d, #191638);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+    }
+    .header h1 { font-size: 24px; letter-spacing: 1px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .hero {
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+    }
+    .greeting { text-align: left; margin-bottom: 10px; }
+    .greeting p { font-size: 14px; color: #c7d2fe; }
+    .greeting h2 { font-size: 26px; margin-top: 2px; }
+    .avatar-box {
+      width: 210px; height: 240px;
+      margin: 0 auto 12px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 2px solid rgba(165, 180, 252, 0.45);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.45);
+      background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+    .status-text { font-size: 14px; color: #a5b4fc; min-height: 22px; margin-bottom: 10px; }
+    .chips {
+      display: flex; justify-content: center; gap: 10px;
+      padding: 0 16px; margin-bottom: 14px;
+    }
+    .chip {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 16px; border-radius: 20px;
+      font-size: 13px; color: #fff; cursor: pointer;
+    }
+    .cards {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; padding: 0 16px; margin-bottom: 14px;
+    }
+    .card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .card small { display: block; font-size: 11px; color: #c7d2fe; margin-bottom: 4px; }
+    .card strong { font-size: 16px; display: block; }
+    .card span { font-size: 11px; color: #e0e7ff; }
+    .chat-box {
+      margin: 0 16px 10px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.28);
+      border-radius: 16px;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .chat-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #fff; font-size: 14px;
+    }
+    .chat-box button {
+      background: #6366f1; border: none; color: #fff;
+      padding: 8px 14px; border-radius: 12px; cursor: pointer;
+    }
+    .reply-area {
+      margin: 0 16px 10px; padding: 10px 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 14px; font-size: 14px;
+      min-height: 40px; color: #f8fafc;
+    }
+    .bottom-nav {
+      background: rgba(20, 16, 52, 0.9);
+      padding: 12px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .nav-item { text-align: center; font-size: 11px; color: #c7d2fe; cursor: pointer; }
+    .mic-btn {
+      width: 62px; height: 62px; border-radius: 50%;
+      border: 4px solid #38bdf8;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff; font-size: 24px;
+      margin-top: -30px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+    .mic-btn.listening { animation: pulse 1s infinite; background: #ef4444; border-color: #fca5a5; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <button class="icon-btn" onclick="alert('Sitara AI v1.0')">☰</button>
+    <h1>Sitara</h1>
+    <button class="icon-btn" onclick="setApiKey()">⚙️</button>
+  </div>
+
+  <div class="hero">
+    <div class="greeting">
+      <p id="greetTime">Good evening,</p>
+      <h2>Golap</h2>
+    </div>
+    <div class="avatar-box">
+      <img src="https://api.dicebear.com/9.x/adventurer/svg?seed=Sitara&backgroundColor=b6e3f4" alt="Sitara Avatar" />
+    </div>
+    <div class="status-text" id="statusText">Ami shunchhi...</div>
+  </div>
+
+  <div class="chips">
+    <div class="chip" onclick="quickAsk('Ekta sundor Bangla gaaner kotha bolo')">♪ Gaan</div>
+    <div class="chip" onclick="quickAsk('Ajker din-ta kivabe bhalo katabo?')">📖 Tips</div>
+    <div class="chip" onclick="quickAsk('Amake ekta choto golpo bolo')">✎ Golpo</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <small>Mausam</small>
+      <strong>22°C</strong>
+      <span>Clear</span>
+    </div>
+    <div class="card">
+      <small>Aaj</small>
+      <strong id="todayDay">--</strong>
+      <span id="todayDate">--</span>
+    </div>
+    <div class="card">
+      <small>Mood</small>
+      <strong>Happy</strong>
+      <span>Sob bhalo</span>
+    </div>
+  </div>
+
+  <div class="reply-area" id="replyBox">Namaskar Golap! Mic-e tap kore ba niche likhe kotha bolo.</div>
+
+  <div class="chat-box">
+    <input type="text" id="userInput" placeholder="Sitara-ke kichu jiggesh koro..." />
+    <button onclick="sendMessage()">Pathao</button>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item">🏠<br>Home</div>
+    <div class="nav-item" onclick="quickAsk('Amake notun kichu shikhao')">🔍 Learn</div>
+    <button class="mic-btn" id="micBtn" onclick="startVoice()">🎤</button>
+    <div class="nav-item" onclick="showMemory()">💡 Yaadein</div>
+    <div class="nav-item" onclick="document.getElementById('userInput').focus()">💬 Chat</div>
+  </div>
+
+  <script>
+    const now = new Date();
+    const hr = now.getHours();
+    document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
+    document.getElementById('todayDay').innerText = now.getDate();
+    document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
+
+    function setApiKey() {
+      const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
+      if (key !== null) {
+        localStorage.setItem('gemini_key', key.trim());
+        alert('API Key save hoye geche!');
+      }
+    }
+
+    function speakBengali(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = 'bn-IN';
+      msg.rate = 0.98;
+      msg.pitch = 1.1;
+      const voices = window.speechSynthesis.getVoices();
+      const femaleBn = voices.find(v => v.lang.includes('bn') && /female|google/i.test(v.name));
+      if (femaleBn) msg.voice = femaleBn;
+      window.speechSynthesis.speak(msg);
+    }
+
+    async function askSitara(question) {
+      const replyBox = document.getElementById('replyBox');
+      const statusText = document.getElementById('statusText');
+      statusText.innerText = 'Bhabchhi...';
+      replyBox.innerText = 'Uttar toiri hochhe...';
+
+      localStorage.setItem('last_topic', question);
+
+      const apiKey = localStorage.getItem('gemini_key');
+      if (!apiKey) {
+        const fallback = `Tumi bolle: "${question}". Asol AI uttorer jonno uporer ⚙️ icon-e tap kore tomar free Gemini API Key bosiye nao!`;
+        replyBox.innerText = fallback;
+        statusText.innerText = 'Ready';
+        speakBengali(fallback);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Tumi Sitara, Golap-er misti Bangla female personal AI assistant. Choto ar sohoj Bangla-y uttor dao. Proshno: ${question}` }] }]
+          })
+        });
+        const data = await res.json();
+        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Dukkhito, ekhon uttor dite parlam na.';
+        replyBox.innerText = answer;
+        statusText.innerText = 'Ready';
+        speakBengali(answer);
+      } catch (e) {
+        replyBox.innerText = 'Internet ba API Key check koro.';
+        statusText.innerText = 'Error';
+      }
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      if (!input.value.trim()) return;
+      askSitara(input.value.trim());
+      input.value = '';
+    }
+
+    function quickAsk(text) { askSitara(text); }
+
+    function showMemory() {
+      const last = localStorage.getItem('last_topic') || 'Ekhono kono kotha save hoyni.';
+      document.getElementById('replyBox').innerText = 'Shesh kotha: ' + last;
+    }
+
+    function startVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Tomar browser voice recognition support kore na. Chrome use koro.'); return; }
+      const rec = new SpeechRec();
+      rec.lang = 'bn-IN';
+      const micBtn = document.getElementById('micBtn');
+      micBtn.classList.add('listening');
+      document.getElementById('statusText').innerText = 'Shunchhi, kotha bolo...';
+      rec.start();
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('userInput').value = text;
+        askSitara(text);
+      };
+      rec.onend = () => { micBtn.classList.remove('listening'); };
+    }
+  </script>
+</body>
+</html>
