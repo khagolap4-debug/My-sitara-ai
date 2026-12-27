@@ -43,12 +43,12 @@
       margin: 0 auto 12px;
       border-radius: 28px;
       overflow: hidden;
-      border: 2px solid rgba(165, 180, 252, 0.5);
-      box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+      border: 2px solid rgba(165, 180, 252, 0.55);
+      box-shadow: 0 0 32px rgba(129, 140, 248, 0.55);
       background: rgba(255,255,255,0.08);
       display: flex; align-items: center; justify-content: center;
     }
-    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
     .status-text { font-size: 14px; color: #a5b4fc; min-height: 22px; margin-bottom: 10px; }
     .chips {
       display: flex; justify-content: center; gap: 10px;
@@ -78,7 +78,7 @@
     .reply-area {
       margin: 0 16px 10px; padding: 12px 14px;
       background: rgba(255,255,255,0.12);
-      border-radius: 14px; font-size: 14px; line-height: 1.5;
+      border-radius: 14px; font-size: 15px; line-height: 1.5;
       min-height: 48px; color: #f8fafc;
     }
     .chat-box {
@@ -122,26 +122,26 @@
 </head>
 <body>
   <div class="header">
-    <button class="icon-btn" onclick="alert('Sitara AI v2.1 - Golap')">☰</button>
+    <button class="icon-btn" onclick="alert('Sitara AI v2.3 - Golap')">☰</button>
     <h1>Sitara</h1>
     <button class="icon-btn" onclick="setApiKey()">⚙️</button>
   </div>
 
   <div class="hero">
     <div class="greeting">
-      <p id="greetTime">Good morning,</p>
+      <p id="greetTime">Good afternoon,</p>
       <h2>Golap</h2>
     </div>
     <div class="avatar-box">
-      <img src="https://api.dicebear.com/9.x/lorelei/svg?seed=Sitara&backgroundColor=c0aede" alt="Sitara Avatar" />
+      <img src="sitara.png" alt="Sitara Avatar" />
     </div>
-    <div class="status-text" id="statusText">Ami shunchhi...</div>
+    <div class="status-text" id="statusText">আমি শুনছি...</div>
   </div>
 
   <div class="chips">
-    <div class="chip" onclick="quickAsk('একটা সুন্দর বাংলা গানের নাম বলো')">♪ Gaan</div>
-    <div class="chip" onclick="quickAsk('আজকের দিনটা কীভাবে ভালো কাটাবো?')">📖 Tips</div>
-    <div class="chip" onclick="quickAsk('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">✎ Golpo</div>
+    <div class="chip" onclick="quickAsk('একটা সুন্দর বাংলা গানের নাম বলো')">♪ গান</div>
+    <div class="chip" onclick="quickAsk('আজকের দিনটা কীভাবে ভালো কাটাবো?')">📖 টিপস</div>
+    <div class="chip" onclick="quickAsk('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">✎ গল্প</div>
   </div>
 
   <div class="cards">
@@ -158,15 +158,15 @@
     <div class="card">
       <small>Mood</small>
       <strong>Happy</strong>
-      <span>Sob bhalo</span>
+      <span>সব ভালো</span>
     </div>
   </div>
 
-  <div class="reply-area" id="replyBox">নমস্কার গোলাপ! মাইকে ট্যাপ করে বা নিচে লিখে কথা বলো।</div>
+  <div class="reply-area" id="replyBox">নমস্কার গোলাপ! মাইকে ট্যাপ করে বা নিচে লিখে বাংলায় কথা বলো।</div>
 
   <div class="chat-box">
-    <input type="text" id="userInput" placeholder="Sitara-ke kichu jiggesh koro..." />
-    <button onclick="sendMessage()">Pathao</button>
+    <input type="text" id="userInput" placeholder="সিতারা-কে কিছু জিজ্ঞেস করো..." />
+    <button onclick="sendMessage()">পাঠাও</button>
   </div>
 
   <div class="bottom-nav">
@@ -196,7 +196,7 @@
     }
 
     function setApiKey() {
-      const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
+      const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
       if (key !== null) {
         localStorage.setItem('gemini_key', key.trim());
         alert('API Key save hoye geche!');
@@ -208,8 +208,8 @@
       window.speechSynthesis.cancel();
       const msg = new SpeechSynthesisUtterance(text);
       msg.lang = 'bn-IN';
-      msg.rate = 0.92;
-      msg.pitch = 1.06;
+      msg.rate = 0.90;
+      msg.pitch = 1.08;
 
       if (!loadedVoices.length) loadVoices();
       const bnVoice =
@@ -227,7 +227,7 @@
     async function askSitara(question) {
       const replyBox = document.getElementById('replyBox');
       const statusText = document.getElementById('statusText');
-      statusText.innerText = 'Bhabchhi...';
+      statusText.innerText = 'ভাবছি...';
       replyBox.innerText = 'উত্তর তৈরি হচ্ছে...';
       localStorage.setItem('last_topic', question);
 
@@ -247,7 +247,7 @@
           body: JSON.stringify({
             contents: [{
               parts: [{
-                text: `Tumi Sitara, Golap-er misti Bangla female personal AI assistant. Sudhu choto ar sohoj Bangla-y (Bangla lipite) uttor dao. Proshno: ${question}`
+                text: `তুমি সিতারা (Sitara), গোলাপের মিষ্টি মেয়ে পার্সোনাল এআই অ্যাসিস্ট্যান্ট। অবশ্যই শুধু বাংলা হরফে (বাংলা লিপিতে) ছোট, সহজ এবং সুন্দর করে উত্তর দেবে। ইংরেজি অক্ষরে বাংলা (Banglish) একদম লিখবে না। প্রশ্ন: ${question}`
               }]
             }]
           })
@@ -273,7 +273,7 @@
         statusText.innerText = 'Ready';
         speakBengali(answer);
       } catch (e) {
-        replyBox.innerText = 'Internet ba API connection-e somossa hoyeche.';
+        replyBox.innerText = 'ইন্টারনেট বা API কানেকশনে সমস্যা হয়েছে।';
         statusText.innerText = 'Error';
       }
     }
@@ -299,7 +299,7 @@
       rec.lang = 'bn-IN';
       const micBtn = document.getElementById('micBtn');
       micBtn.classList.add('listening');
-      document.getElementById('statusText').innerText = 'Shunchhi, kotha bolo...';
+      document.getElementById('statusText').innerText = 'শুনছি, কথা বলো...';
       rec.start();
       rec.onresult = (e) => {
         const text = e.results[0][0].transcript;
