@@ -3,236 +3,473 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sitara AI - Personal Assistant</title>
+  <title>Sitara AI - Neural Assistant</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    :root {
+      --bg-dark: #030b17;
+      --panel-bg: rgba(7, 25, 48, 0.78);
+      --cyan: #00e5ff;
+      --cyan-dim: rgba(0, 229, 255, 0.28);
+      --blue: #2979ff;
+      --red: #ff3b5c;
+      --text-main: #e6f7ff;
+      --text-muted: #7cb3d8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
     body {
-      background: linear-gradient(160deg, #1b1546, #3d2c8d, #191638);
-      color: #fff;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 25%, rgba(0, 140, 255, 0.22), transparent 65%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      padding: 12px;
+      gap: 10px;
       overflow-x: hidden;
     }
-    .header {
+
+    /* Top Bar */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 20px;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.12);
     }
-    .header h1 { font-size: 24px; letter-spacing: 1px; }
-    .icon-btn {
-      background: rgba(255,255,255,0.12);
-      border: none;
-      color: #fff;
-      width: 40px; height: 40px;
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      font-size: 18px;
+      background: #00ff9d;
+      box-shadow: 0 0 8px #00ff9d;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .top-btn {
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid var(--cyan-dim);
+      color: var(--text-main);
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 8px;
       cursor: pointer;
     }
-    .hero {
+
+    .top-btn:active {
+      background: rgba(0, 229, 255, 0.25);
+    }
+
+    /* Transcript Panel */
+    .transcript-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 92px;
+      max-height: 120px;
+      overflow-y: auto;
+      box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.08);
+    }
+
+    .panel-label {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .msg-line {
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 4px;
+    }
+
+    .msg-you {
+      color: #a3d8ff;
+    }
+
+    .msg-ai {
+      color: #ffffff;
+    }
+
+    /* Middle Grid */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .left-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-btn {
+      flex: 1;
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.08);
+    }
+
+    .menu-btn:active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.16);
+    }
+
+    /* Right Avatar Panel */
+    .avatar-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.12);
+    }
+
+    .voice-switch {
+      display: flex;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 20px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .voice-tab {
+      flex: 1;
       text-align: center;
-      padding: 0 20px;
-    }
-    .greeting { text-align: left; margin-bottom: 10px; }
-    .greeting p { font-size: 14px; color: #c7d2fe; }
-    .greeting h2 { font-size: 26px; margin-top: 2px; }
-    .avatar-box {
-      width: 210px; height: 240px;
-      margin: 0 auto 12px;
-      border-radius: 28px;
-      overflow: hidden;
-      border: 2px solid rgba(165, 180, 252, 0.55);
-      box-shadow: 0 0 32px rgba(129, 140, 248, 0.55);
-      background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .avatar-box img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-    .status-text { font-size: 14px; color: #a5b4fc; min-height: 22px; margin-bottom: 10px; }
-    .chips {
-      display: flex; justify-content: center; gap: 10px;
-      padding: 0 16px; margin-bottom: 14px;
-    }
-    .chip {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 8px 16px; border-radius: 20px;
-      font-size: 13px; color: #fff; cursor: pointer;
-    }
-    .cards {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 10px; padding: 0 16px; margin-bottom: 14px;
-    }
-    .card {
-      background: rgba(255,255,255,0.12);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 12px 10px;
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-    .card small { display: block; font-size: 11px; color: #c7d2fe; margin-bottom: 4px; }
-    .card strong { font-size: 16px; display: block; }
-    .card span { font-size: 11px; color: #e0e7ff; }
-    .reply-area {
-      margin: 0 16px 10px; padding: 12px 14px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 14px; font-size: 15px; line-height: 1.5;
-      min-height: 48px; color: #f8fafc;
-    }
-    .chat-box {
-      margin: 0 16px 12px;
-      padding: 10px 14px;
-      background: rgba(0,0,0,0.28);
+      font-size: 11px;
+      padding: 5px 4px;
       border-radius: 16px;
-      display: flex; gap: 8px; align-items: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
     }
-    .chat-box input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: #fff; font-size: 14px;
+
+    .voice-tab.active {
+      background: linear-gradient(90deg, #0099cc, var(--cyan));
+      color: #02101d;
+      font-weight: 700;
     }
-    .chat-box button {
-      background: #6366f1; border: none; color: #fff;
-      padding: 8px 16px; border-radius: 12px; cursor: pointer;
+
+    .avatar-ring {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      padding: 4px;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.55), inset 0 0 16px rgba(0, 229, 255, 0.35);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #020c1a;
     }
-    .bottom-nav {
-      background: rgba(20, 16, 52, 0.92);
-      padding: 12px 18px;
-      display: flex; justify-content: space-between; align-items: center;
-      border-top: 1px solid rgba(255,255,255,0.12);
+
+    .avatar-ring.speaking {
+      animation: glowPulse 1s infinite alternate;
     }
-    .nav-item { text-align: center; font-size: 11px; color: #c7d2fe; cursor: pointer; }
-    .mic-btn {
-      width: 62px; height: 62px; border-radius: 50%;
-      border: 4px solid #38bdf8;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #fff; font-size: 24px;
-      margin-top: -30px;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.7);
+
+    @keyframes glowPulse {
+      from { box-shadow: 0 0 16px rgba(0, 229, 255, 0.45); transform: scale(1); }
+      to { box-shadow: 0 0 32px rgba(0, 229, 255, 0.95); transform: scale(1.03); }
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 50%;
+    }
+
+    .orb-mode {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #7cf6ff 0%, #00b8ff 40%, #0033aa 80%, transparent 100%);
+      box-shadow: 0 0 30px #00e5ff;
+      display: none;
+    }
+
+    .stop-btn {
+      width: 100%;
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid var(--red);
+      color: #ff99aa;
+      padding: 7px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
       cursor: pointer;
     }
-    .mic-btn.listening { animation: pulse 1s infinite; background: #ef4444; border-color: #fca5a5; }
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-      100% { transform: scale(1); }
+
+    .stop-btn:active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Info Cards */
+    .cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .info-card h4 {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .info-card p {
+      color: #ccebff;
+      line-height: 1.4;
+      font-size: 11.5px;
+    }
+
+    /* Bottom Input & Mic */
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-top: auto;
+    }
+
+    .input-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .send-btn {
+      background: rgba(0, 229, 255, 0.18);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mic-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, #0077ff, #00e5ff);
+      color: #02101d;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.65);
+    }
+
+    .mic-btn.listening {
+      background: var(--red);
+      border-color: #ff99aa;
+      color: #fff;
+      animation: glowPulse 0.7s infinite alternate;
+    }
+
+    #camPreview {
+      display: none;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      max-height: 150px;
+      object-fit: cover;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <button class="icon-btn" onclick="alert('Sitara AI v2.5')">☰</button>
-    <h1>Sitara</h1>
-    <button class="icon-btn" onclick="setApiKey()">⚙️</button>
-  </div>
 
-  <div class="hero">
-    <div class="greeting">
-      <p id="greetTime">Good afternoon,</p>
-      <h2>Golap</h2>
-    </div>
-    <div class="avatar-box">
-      <img src="sitara.png.png" alt="Sitara Avatar" />
-    </div>
-    <div class="status-text" id="statusText">আমি শুনছি...</div>
-  </div>
-
-  <div class="chips">
-    <div class="chip" onclick="quickAsk('একটা সুন্দর বাংলা গানের নাম বলো')">♪ গান</div>
-    <div class="chip" onclick="quickAsk('আজকের দিনটা কীভাবে ভালো কাটাবো?')">📖 টিপস</div>
-    <div class="chip" onclick="quickAsk('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">✎ গল্প</div>
-  </div>
-
-  <div class="cards">
-    <div class="card">
-      <small>Mausam</small>
-      <strong>22°C</strong>
-      <span>Clear</span>
-    </div>
-    <div class="card">
-      <small>Aaj</small>
-      <strong id="todayDay">--</strong>
-      <span id="todayDate">--</span>
-    </div>
-    <div class="card">
-      <small>Mood</small>
-      <strong>Happy</strong>
-      <span>সব ভালো</span>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="brand"><span class="dot"></span> SITARA AI</div>
+    <div class="top-actions">
+      <button class="top-btn" onclick="toggleCamera()">📷 Live Cam</button>
+      <button class="top-btn" onclick="shareScreenInfo()">🖥️ Screen</button>
+      <button class="top-btn" onclick="setApiKey()">⚙️</button>
     </div>
   </div>
 
-  <div class="reply-area" id="replyBox">নমস্কার! আমি সিতারা। মাইকে ট্যাপ করে বা নিচে লিখে বাংলায় কথা বলো।</div>
+  <!-- Optional Live Camera Preview -->
+  <video id="camPreview" autoplay playsinline muted></video>
 
-  <div class="chat-box">
-    <input type="text" id="userInput" placeholder="সিতারা-কে কিছু জিজ্ঞেস করো..." />
-    <button onclick="sendMessage()">পাঠাও</button>
+  <!-- Transcript Box -->
+  <div class="transcript-box" id="transcriptBox">
+    <div class="panel-label">
+      <span>TRANSCRIPT</span>
+      <span id="statusText">ONLINE</span>
+    </div>
+    <div class="msg-line msg-ai"><strong>SITARA:</strong> নমস্কার গোলাপ! আমি সিতারা। মাইকে ট্যাপ করে বা নিচে লিখে আমার সাথে কথা বলো।</div>
   </div>
 
-  <div class="bottom-nav">
-    <div class="nav-item">🏠<br>Home</div>
-    <div class="nav-item" onclick="quickAsk('আমাকে নতুন কিছু শেখাও')">🔍 Learn</div>
+  <!-- Middle Section -->
+  <div class="mid-grid">
+    <!-- Left Menu -->
+    <div class="left-menu">
+      <button class="menu-btn" onclick="showMemory()">🧠<span>MEMORY</span></button>
+      <button class="menu-btn" onclick="document.getElementById('userInput').focus()">💬<span>CHAT</span></button>
+      <button class="menu-btn" onclick="quickAsk('আজকের দিনটা ভালো করার ২টি ছোট লক্ষ্য বলো')">🎯<span>GOAL</span></button>
+      <button class="menu-btn" onclick="setApiKey()">⚙️<span>SETTING</span></button>
+    </div>
+
+    <!-- Right Avatar Panel -->
+    <div class="avatar-panel">
+      <div class="voice-switch">
+        <button class="voice-tab" id="tabOrb" onclick="setMode('orb')">Orb</button>
+        <button class="voice-tab active" id="tabFemale" onclick="setMode('female')">Female</button>
+        <button class="voice-tab" id="tabMale" onclick="setMode('male')">Male</button>
+      </div>
+
+      <div class="avatar-ring" id="avatarRing">
+        <img id="avatarImg" src="sitara.png.png" alt="Sitara" />
+        <div class="orb-mode" id="orbVisual"></div>
+      </div>
+
+      <button class="stop-btn" onclick="stopAllVoice()">⏹ STOP AI</button>
+    </div>
+  </div>
+
+  <!-- Bottom Cards -->
+  <div class="cards-row">
+    <div class="info-card" onclick="quickAsk('একটা ছোট বাংলা ভালো খবর বা টিপস বলো')">
+      <h4>TODAY HEADLINES</h4>
+      <p id="headlineText">সিতারা-র সাথে নতুন বাংলা খবর বা টিপস জানতে ট্যাপ করো।</p>
+    </div>
+    <div class="info-card" onclick="quickAsk('আজকের জন্য একটি দরকারি কাজের তালিকা বলো')">
+      <h4>TODAY TASKS</h4>
+      <p id="taskText">তারিখ: <span id="todayDate">--</span><br>কাজ শুরু করতে প্রস্তুত!</p>
+    </div>
+  </div>
+
+  <!-- Input Bar -->
+  <div class="input-bar">
+    <input type="text" id="userInput" placeholder="সিতারা-কে কিছু বলো..." onkeydown="if(event.key==='Enter') sendMessage()" />
+    <button class="send-btn" onclick="sendMessage()">পাঠাও</button>
     <button class="mic-btn" id="micBtn" onclick="startVoice()">🎤</button>
-    <div class="nav-item" onclick="showMemory()">💡 Yaadein</div>
-    <div class="nav-item" onclick="document.getElementById('userInput').focus()">💬 Chat</div>
   </div>
 
   <script>
     const TTS_API_URL = "https://sitara-voice-dsxm.onrender.com/tts";
     let currentAudio = null;
+    let voiceMode = "female"; // 'orb' | 'female' | 'male'
+    let camStream = null;
 
     const now = new Date();
-    const hr = now.getHours();
-    document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
-    document.getElementById('todayDay').innerText = now.getDate();
-    document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
+    document.getElementById('todayDate').innerText = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
-    let loadedVoices = [];
-    function loadVoices() {
-      if ('speechSynthesis' in window) {
-        loadedVoices = window.speechSynthesis.getVoices();
+    function setMode(mode) {
+      voiceMode = mode;
+      document.getElementById('tabOrb').classList.toggle('active', mode === 'orb');
+      document.getElementById('tabFemale').classList.toggle('active', mode === 'female');
+      document.getElementById('tabMale').classList.toggle('active', mode === 'male');
+
+      const img = document.getElementById('avatarImg');
+      const orb = document.getElementById('orbVisual');
+      if (mode === 'orb') {
+        img.style.display = 'none';
+        orb.style.display = 'block';
+      } else {
+        img.style.display = 'block';
+        orb.style.display = 'none';
       }
-    }
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
+      document.getElementById('statusText').innerText = mode.toUpperCase() + ' MODE';
     }
 
     function setApiKey() {
-      const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
+      const key = prompt('তোমার Gemini API Key দাও:', localStorage.getItem('gemini_key') || '');
       if (key !== null) {
         localStorage.setItem('gemini_key', key.trim());
-        alert('API Key save hoye geche!');
+        alert('API Key সেভ হয়ে গেছে!');
       }
     }
 
-    function fallbackSpeak(cleanText) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance(cleanText);
-      msg.lang = 'bn-IN';
-      msg.rate = 0.96;
-      msg.pitch = 1.0;
-
-      if (!loadedVoices.length) loadVoices();
-      const bnVoice =
-        loadedVoices.find(v => v.lang === 'bn-IN' && /female|google|neural|natural|wavenet/i.test(v.name)) ||
-        loadedVoices.find(v => v.lang === 'bn-IN') ||
-        loadedVoices.find(v => v.lang.startsWith('bn'));
-
-      if (bnVoice) {
-        msg.voice = bnVoice;
-        msg.lang = bnVoice.lang;
-      }
-      window.speechSynthesis.speak(msg);
+    function addTranscript(sender, text) {
+      const box = document.getElementById('transcriptBox');
+      const line = document.createElement('div');
+      line.className = 'msg-line ' + (sender === 'YOU' ? 'msg-you' : 'msg-ai');
+      line.innerHTML = `<strong>${sender}:</strong> ${text}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
     }
 
-    async function speakBengali(text) {
-      const cleanText = (text || '').replace(/[*#_`~]/g, '').trim();
-      if (!cleanText) return;
-
-      const statusText = document.getElementById('statusText');
-
+    function stopAllVoice() {
       if (currentAudio) {
         currentAudio.pause();
         currentAudio = null;
@@ -240,9 +477,41 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
+      document.getElementById('avatarRing').classList.remove('speaking');
+      document.getElementById('statusText').innerText = 'STOPPED';
+    }
+
+    function fallbackSpeak(cleanText, isMale) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(cleanText);
+      msg.lang = 'bn-IN';
+      msg.rate = 0.96;
+      msg.pitch = isMale ? 0.85 : 1.05;
+      msg.onstart = () => document.getElementById('avatarRing').classList.add('speaking');
+      msg.onend = () => {
+        document.getElementById('avatarRing').classList.remove('speaking');
+        document.getElementById('statusText').innerText = 'ONLINE';
+      };
+      window.speechSynthesis.speak(msg);
+    }
+
+    async function speakBengali(text) {
+      const cleanText = (text || '').replace(/[*#_`~]/g, '').trim();
+      if (!cleanText) return;
+
+      stopAllVoice();
+      const statusText = document.getElementById('statusText');
+      const ring = document.getElementById('avatarRing');
+
+      if (voiceMode === 'male') {
+        statusText.innerText = 'SPEAKING...';
+        fallbackSpeak(cleanText, true);
+        return;
+      }
 
       try {
-        statusText.innerText = 'কথা তৈরি হচ্ছে...';
+        statusText.innerText = 'VOICE LOADING...';
         const res = await fetch(TTS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -256,37 +525,39 @@
         const audio = new Audio(audioUrl);
         currentAudio = audio;
 
-        audio.onplay = () => { statusText.innerText = 'বলছি...'; };
+        audio.onplay = () => {
+          statusText.innerText = 'SPEAKING...';
+          ring.classList.add('speaking');
+        };
         audio.onended = () => {
-          statusText.innerText = 'Ready';
+          statusText.innerText = 'ONLINE';
+          ring.classList.remove('speaking');
           URL.revokeObjectURL(audioUrl);
         };
         audio.onerror = () => {
-          statusText.innerText = 'Ready';
+          statusText.innerText = 'ONLINE';
+          ring.classList.remove('speaking');
           URL.revokeObjectURL(audioUrl);
         };
 
         await audio.play();
       } catch (err) {
-        console.error("Sitara Voice API error:", err);
-        statusText.innerText = 'Ready';
-        fallbackSpeak(cleanText);
+        fallbackSpeak(cleanText, false);
       }
     }
 
     async function askSitara(question) {
-      const replyBox = document.getElementById('replyBox');
       const statusText = document.getElementById('statusText');
-      statusText.innerText = 'ভাবছি...';
-      replyBox.innerText = 'উত্তর তৈরি হচ্ছে...';
+      addTranscript('YOU', question);
       localStorage.setItem('last_topic', question);
+      statusText.innerText = 'THINKING...';
 
       const apiKey = (localStorage.getItem('gemini_key') || '').trim();
       if (!apiKey) {
-        const fallback = 'প্রথমে উপরের ⚙️ আইকনে ট্যাপ করে তোমার Gemini API Key বসিয়ে নাও।';
-        replyBox.innerText = fallback;
-        statusText.innerText = 'Ready';
-        speakBengali(fallback);
+        const msg = 'প্রথমে উপরের SETTING বাটনে ট্যাপ করে তোমার Gemini API Key বসিয়ে নাও।';
+        addTranscript('SITARA', msg);
+        statusText.innerText = 'ONLINE';
+        speakBengali(msg);
         return;
       }
 
@@ -297,34 +568,20 @@
           body: JSON.stringify({
             contents: [{
               parts: [{
-                text: `তোমার নাম সিতারা। কেউ জিজ্ঞেস করলে শুধু বলবে "আমি সিতারা", অন্য কোনো বিশেষণ বা পরিচয় দেবে না। সাধারণ মানুষের মতো সহজ, স্বাভাবিক ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে উত্তর দাও। শুধু বাংলা হরফে লিখবে, ইংরেজি অক্ষরে বাংলা লিখবে না। প্রশ্ন: ${question}`
+                text: `তোমার নাম সিতারা। কেউ জিজ্ঞেস করলে শুধু বলবে "আমি সিতারা"। সাধারণ মানুষের মতো সহজ, স্বাভাবিক ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে উত্তর দাও। শুধু বাংলা হরফে লিখবে। প্রশ্ন: ${question}`
               }]
             }]
           })
         });
 
         const data = await res.json();
-
-        if (!res.ok) {
-          const errMsg = data?.error?.message || 'API error';
-          replyBox.innerText = 'Error: ' + errMsg;
-          statusText.innerText = 'Error';
-          return;
-        }
-
-        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!answer) {
-          replyBox.innerText = 'কোনো উত্তর পাওয়া যায়নি, আবার চেষ্টা করো।';
-          statusText.innerText = 'Ready';
-          return;
-        }
-
-        replyBox.innerText = answer;
-        statusText.innerText = 'Ready';
+        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'কোনো উত্তর পাওয়া যায়নি, আবার চেষ্টা করো।';
+        addTranscript('SITARA', answer);
+        statusText.innerText = 'ONLINE';
         speakBengali(answer);
       } catch (e) {
-        replyBox.innerText = 'ইন্টারনেট বা API কানেকশনে সমস্যা হয়েছে।';
-        statusText.innerText = 'Error';
+        addTranscript('SITARA', 'ইন্টারনেট বা API কানেকশনে সমস্যা হয়েছে।');
+        statusText.innerText = 'ERROR';
       }
     }
 
@@ -335,28 +592,56 @@
       input.value = '';
     }
 
-    function quickAsk(text) { askSitara(text); }
+    function quickAsk(text) {
+      askSitara(text);
+    }
 
     function showMemory() {
       const last = localStorage.getItem('last_topic') || 'এখনো কোনো কথা সেভ হয়নি।';
-      document.getElementById('replyBox').innerText = 'শেষ কথা: ' + last;
+      addTranscript('SITARA', 'মনে রাখা শেষ কথা: ' + last);
+    }
+
+    async function toggleCamera() {
+      const video = document.getElementById('camPreview');
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        video.style.display = 'none';
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        video.srcObject = camStream;
+        video.style.display = 'block';
+      } catch (e) {
+        alert('ক্যামেরা চালু করতে ব্রাউজারের Camera পারমিশন Allow করো।');
+      }
+    }
+
+    function shareScreenInfo() {
+      alert('মোবাইল ব্রাউজারে স্ক্রিন শেয়ার করার জন্য ডেস্কটপ বা সাপোর্টেড ব্রাউজার প্রয়োজন হয়।');
     }
 
     function startVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert('Tomar browser voice recognition support kore na. Chrome use koro.'); return; }
+      if (!SpeechRec) {
+        alert('তোমার ব্রাউজার ভয়েস রিকগনিশন সাপোর্ট করে না। Chrome ব্যবহার করো।');
+        return;
+      }
       const rec = new SpeechRec();
       rec.lang = 'bn-IN';
       const micBtn = document.getElementById('micBtn');
       micBtn.classList.add('listening');
-      document.getElementById('statusText').innerText = 'শুনছি, কথা বলো...';
+      document.getElementById('statusText').innerText = 'LISTENING...';
       rec.start();
       rec.onresult = (e) => {
         const text = e.results[0][0].transcript;
         document.getElementById('userInput').value = text;
         askSitara(text);
       };
-      rec.onend = () => { micBtn.classList.remove('listening'); };
+      rec.onend = () => {
+        micBtn.classList.remove('listening');
+      };
     }
   </script>
 </body>
