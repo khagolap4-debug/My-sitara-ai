@@ -178,6 +178,9 @@
   </div>
 
   <script>
+    const TTS_API_URL = "https://sitara-voice-dsxm.onrender.com/tts";
+    let currentAudio = null;
+
     const now = new Date();
     const hr = now.getHours();
     document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
@@ -203,15 +206,13 @@
       }
     }
 
-    function speakBengali(text) {
+    function fallbackSpeak(cleanText) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-
-      const cleanText = text.replace(/[*#_`~]/g, '').trim();
       const msg = new SpeechSynthesisUtterance(cleanText);
       msg.lang = 'bn-IN';
       msg.rate = 0.96;
-      msg.pitch = 1.22;
+      msg.pitch = 1.0;
 
       if (!loadedVoices.length) loadVoices();
       const bnVoice =
@@ -224,6 +225,53 @@
         msg.lang = bnVoice.lang;
       }
       window.speechSynthesis.speak(msg);
+    }
+
+    async function speakBengali(text) {
+      const cleanText = (text || '').replace(/[*#_`~]/g, '').trim();
+      if (!cleanText) return;
+
+      const statusText = document.getElementById('statusText');
+
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      try {
+        statusText.innerText = 'কথা তৈরি হচ্ছে...';
+        const res = await fetch(TTS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanText })
+        });
+
+        if (!res.ok) throw new Error("TTS API error");
+
+        const blob = await res.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        currentAudio = audio;
+
+        audio.onplay = () => { statusText.innerText = 'বলছি...'; };
+        audio.onended = () => {
+          statusText.innerText = 'Ready';
+          URL.revokeObjectURL(audioUrl);
+        };
+        audio.onerror = () => {
+          statusText.innerText = 'Ready';
+          URL.revokeObjectURL(audioUrl);
+        };
+
+        await audio.play();
+      } catch (err) {
+        console.error("Sitara Voice API error:", err);
+        statusText.innerText = 'Ready';
+        fallbackSpeak(cleanText);
+      }
     }
 
     async function askSitara(question) {
