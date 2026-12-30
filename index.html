@@ -156,7 +156,7 @@
       color: #e0e7ff;
     }
 
-    /* Center Character with Idle Breathing + Speaking Movement */
+    /* Center Character Video & GIF */
     .character-wrap {
       position: relative;
       height: 100%;
@@ -188,35 +188,19 @@
       to { transform: scale(1.12); opacity: 1; }
     }
 
+    .character-wrap video,
     .character-wrap img {
       position: relative;
       z-index: 2;
       height: 300px;
       max-width: 245px;
-      object-fit: contain;
-      object-position: bottom;
+      object-fit: cover;
+      border-radius: 22px;
       filter: drop-shadow(0 8px 22px rgba(99, 102, 241, 0.65));
-      transform-origin: bottom center;
-      /* Idle norachara (breathing) */
-      animation: idleBreathe 3.6s ease-in-out infinite;
     }
 
-    @keyframes idleBreathe {
-      0% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
-      50% { transform: translateY(-4px) scale(1.015, 1.022) rotate(0.6deg); }
-      100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
-    }
-
-    /* Kotha bolar somoy dynamic norachara */
     .character-wrap.speaking img {
-      animation: talkMotion 0.65s ease-in-out infinite alternate;
       filter: drop-shadow(0 10px 28px rgba(56, 189, 248, 0.85));
-    }
-
-    @keyframes talkMotion {
-      0% { transform: translateY(0px) scale(1.01, 1.01) rotate(-1.2deg); }
-      50% { transform: translateY(-6px) scale(1.03, 1.045) rotate(0.4deg); }
-      100% { transform: translateY(-2px) scale(1.02, 1.025) rotate(1.2deg); }
     }
 
     /* Side Control Buttons */
@@ -432,7 +416,8 @@
       <button class="side-ctrl left" onclick="stopAllVoice()" title="Stop">||</button>
 
       <div class="character-wrap" id="charWrap">
-        <img src="sitara.png.png" alt="Sitara" />
+        <video id="sitaraIdle" src="idle.mp4.mp4" autoplay loop muted playsinline></video>
+        <img id="sitaraTalk" src="talk.mp4.gif" alt="Sitara Talking" style="display:none;" />
       </div>
 
       <button class="side-ctrl right" onclick="repeatLast()" title="Repeat">🔁</button>
@@ -505,6 +490,17 @@
     }
 
     function setSpeakingUI(isSpeaking, text) {
+      const idleVid = document.getElementById('sitaraIdle');
+      const talkGif = document.getElementById('sitaraTalk');
+      if (isSpeaking) {
+        idleVid.pause();
+        idleVid.style.display = 'none';
+        talkGif.style.display = 'block';
+      } else {
+        talkGif.style.display = 'none';
+        idleVid.style.display = 'block';
+        idleVid.play();
+      }
       document.getElementById('charWrap').classList.toggle('speaking', isSpeaking);
       document.getElementById('miniWave').classList.toggle('active', isSpeaking);
       if (text) document.getElementById('statusText').innerHTML = text;
