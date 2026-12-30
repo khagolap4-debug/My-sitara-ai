@@ -467,7 +467,7 @@
 
   <script>
     const MACRODROID_YOUTUBE_URL = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/youtube";
-    const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent";
+    const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
     let ws = null;
     let isLive = false;
@@ -592,7 +592,7 @@
         ws.onopen = async () => {
           const setupMsg = {
             setup: {
-              model: "models/gemini-2.0-flash-exp",
+              model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
               generationConfig: {
                 responseModalities: ["AUDIO"],
                 speechConfig: {
