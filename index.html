@@ -389,7 +389,7 @@
 
     <div class="header">
       <div class="header-left">
-        <button class="icon-btn" onclick="alert('Sitara AI - Gemini Live Voice')">☰</button>
+        <button class="icon-btn" onclick="alert('Sitara AI - Gemini Live + MacroDroid')">☰</button>
         <h1>Sitara</h1>
         <span class="live-badge" id="liveBadge">OFF</span>
       </div>
@@ -457,7 +457,7 @@
 
     <div class="bottom-nav">
       <button class="nav-btn" onclick="stopLiveSession()"><span class="ico">🏠</span>Home</button>
-      <button class="nav-btn" onclick="triggerYouTube()"><span class="ico">▶️</span>YT</button>
+      <button class="nav-btn" onclick="triggerMacro('youtube', 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!')"><span class="ico">▶️</span>YT</button>
       <button class="mic-fab" id="micBtn" onclick="toggleLiveSession()">🎤</button>
       <button class="nav-btn" onclick="setApiKey()"><span class="ico">🔑</span>Key</button>
       <button class="nav-btn" onclick="document.getElementById('userInput').focus()"><span class="ico">💬</span>Chat</button>
@@ -466,7 +466,18 @@
   </div>
 
   <script>
-    const MACRODROID_YOUTUBE_URL = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/youtube";
+    // ====== MacroDroid Webhook Base ID ======
+    const MACRO_BASE = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/";
+    const MACROS = {
+      youtube: MACRO_BASE + "youtube",
+      facebook: MACRO_BASE + "facebook",
+      instagram: MACRO_BASE + "instagram",
+      scrolldown: MACRO_BASE + "scrolldown",
+      nextsong: MACRO_BASE + "nextsong",
+      call: MACRO_BASE + "call",
+      endcall: MACRO_BASE + "endcall"
+    };
+
     const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
     let ws = null;
@@ -509,11 +520,15 @@
       if (text) document.getElementById('statusText').innerHTML = text;
     }
 
-    function triggerYouTube() {
-      document.getElementById('replyBox').innerText = 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!';
-      fetch(MACRODROID_YOUTUBE_URL, { mode: 'no-cors' })
-        .then(() => console.log('YouTube triggered'))
-        .catch(e => console.error(e));
+    // MacroDroid Webhook কল করার কমন ফাংশন
+    function triggerMacro(name, message, queryParam = "") {
+      document.getElementById('replyBox').innerText = message;
+      let url = MACROS[name];
+      if (!url) return;
+      if (queryParam) url += "?target=" + encodeURIComponent(queryParam);
+      fetch(url, { mode: 'no-cors' })
+        .then(() => console.log('Macro triggered:', name))
+        .catch(e => console.error('Macro error:', e));
     }
 
     function stopAllScheduledAudio() {
@@ -605,14 +620,47 @@
               },
               systemInstruction: {
                 parts: [{
-                  text: "তোমার নাম সিতারা। তুমি গোলাপের বন্ধু ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সাধারণ মানুষের মতো সহজ, মিষ্টি, হাসিখুশি ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো। গোলাপ যদি ইউটিউব খুলতে বলে, তাহলে openYouTube টুল কল করবে।"
+                  text: "তোমার নাম সিতারা। তুমি গোলাপের বন্ধু ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সহজ, মিষ্টি ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো। গোলাপ যদি ইউটিউব, ফেসবুক বা ইনস্টাগ্রাম খুলতে বলে, নিচে স্ক্রল করতে বলে, পরের গান চালাতে বলে, কাউকে কল করতে বা কল কাটতে বলে—তাহলে সাথে সাথে সেই অনুযায়ী টুল কল করবে।"
                 }]
               },
               tools: [{
-                functionDeclarations: [{
-                  name: "openYouTube",
-                  description: "ইউটিউব (YouTube) অ্যাপ ফোনে খুলে দেয়।"
-                }]
+                functionDeclarations: [
+                  {
+                    name: "openYouTube",
+                    description: "ইউটিউব (YouTube) অ্যাপ খোলে বা কোনো গান/ভিডিও চালায়।"
+                  },
+                  {
+                    name: "openFacebook",
+                    description: "ফেসবুক (Facebook) অ্যাপ খোলে।"
+                  },
+                  {
+                    name: "openInstagram",
+                    description: "ইনস্টাগ্রাম (Instagram) অ্যাপ খোলে।"
+                  },
+                  {
+                    name: "scrollDown",
+                    description: "স্ক্রিন নিচের দিকে স্ক্রল (scroll down) করে।"
+                  },
+                  {
+                    name: "nextSong",
+                    description: "গান পাল্টায় বা পরের গান (next song) চালায়।"
+                  },
+                  {
+                    name: "makeCall",
+                    description: "কোনো নাম বা নম্বরে ফোন কল করে।",
+                    parameters: {
+                      type: "OBJECT",
+                      properties: {
+                        target: { type: "STRING", description: "যাকে কল করতে হবে তার নাম বা নম্বর" }
+                      },
+                      required: ["target"]
+                    }
+                  },
+                  {
+                    name: "endCall",
+                    description: "চলমান ফোন কল কেটে দেয়।"
+                  }
+                ]
               }]
             }
           };
@@ -623,7 +671,7 @@
           document.getElementById('liveBadge').classList.add('on');
           document.getElementById('liveBadge').innerText = 'LIVE';
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          replyBox.innerText = 'লাইভ চালু! এবার সাধারণভাবে বাংলায় কথা বলো।';
+          replyBox.innerText = 'লাইভ চালু! এবার বাংলায় কথা বলো।';
 
           micStream = await navigator.mediaDevices.getUserMedia({
             audio: {
@@ -666,18 +714,40 @@
 
           if (msg.toolCall && msg.toolCall.functionCalls) {
             for (const fc of msg.toolCall.functionCalls) {
+              let resultMsg = "Done";
               if (fc.name === 'openYouTube') {
-                triggerYouTube();
-                ws.send(JSON.stringify({
-                  toolResponse: {
-                    functionResponses: [{
-                      id: fc.id,
-                      name: fc.name,
-                      response: { result: "YouTube khule dewa hoyeche." }
-                    }]
-                  }
-                }));
+                triggerMacro('youtube', 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!');
+                resultMsg = "YouTube khule dewa hoyeche.";
+              } else if (fc.name === 'openFacebook') {
+                triggerMacro('facebook', 'হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি!');
+                resultMsg = "Facebook khule dewa hoyeche.";
+              } else if (fc.name === 'openInstagram') {
+                triggerMacro('instagram', 'হ্যাঁ, এখনই ইনস্টাগ্রাম খুলে দিচ্ছি!');
+                resultMsg = "Instagram khule dewa hoyeche.";
+              } else if (fc.name === 'scrollDown') {
+                triggerMacro('scrolldown', 'নিচে স্ক্রল করে দিচ্ছি।');
+                resultMsg = "Scroll down kora hoyeche.";
+              } else if (fc.name === 'nextSong') {
+                triggerMacro('nextsong', 'পরের গান চালিয়ে দিচ্ছি।');
+                resultMsg = "Next song chaliye dewa hoyeche.";
+              } else if (fc.name === 'makeCall') {
+                const target = fc.args?.target || "";
+                triggerMacro('call', `${target}-কে কল করছি...`, target);
+                resultMsg = `${target}-ke call kora hoche.`;
+              } else if (fc.name === 'endCall') {
+                triggerMacro('endcall', 'কল কেটে দিচ্ছি।');
+                resultMsg = "Call kete dewa hoyeche.";
               }
+
+              ws.send(JSON.stringify({
+                toolResponse: {
+                  functionResponses: [{
+                    id: fc.id,
+                    name: fc.name,
+                    response: { result: resultMsg }
+                  }]
+                }
+              }));
             }
           }
 
