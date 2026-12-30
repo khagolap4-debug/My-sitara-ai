@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sitara AI - Live</title>
+  <title>Sitara AI - Gemini Live</title>
   <style>
     * {
       margin: 0;
@@ -231,7 +231,6 @@
     }
     .side-ctrl.left { left: 26px; }
     .side-ctrl.right { right: 26px; }
-    .side-ctrl:active { background: rgba(255, 255, 255, 0.3); }
 
     .chips-row {
       display: flex;
@@ -390,19 +389,18 @@
 
     <div class="header">
       <div class="header-left">
-        <button class="icon-btn" onclick="alert('Sitara AI - Live Mode Ready')">☰</button>
+        <button class="icon-btn" onclick="alert('Sitara AI - Gemini Live Voice')">☰</button>
         <h1>Sitara</h1>
         <span class="live-badge" id="liveBadge">OFF</span>
       </div>
       <div class="header-right">
-        <button class="icon-btn" onclick="showMemory()">🔔</button>
         <button class="icon-btn" onclick="setApiKey()">⚙️</button>
       </div>
     </div>
 
     <div class="hero">
       <div class="greeting-box">
-        <p id="greetTime">Good afternoon,</p>
+        <p id="greetTime">Good evening,</p>
         <h2>Golap</h2>
         <div class="status-line" id="statusText">Mic chap diye<br>LIVE shuru koro</div>
         <div class="mini-wave" id="miniWave">
@@ -411,31 +409,31 @@
       </div>
 
       <div class="energy-pill">
-        <strong>⚡ 2</strong>
-        <span>Energy</span>
+        <strong>⚡ LIVE</strong>
+        <span>Gemini</span>
       </div>
 
-      <button class="side-ctrl left" onclick="stopAllVoice()" title="Stop">||</button>
+      <button class="side-ctrl left" onclick="stopLiveSession()" title="Stop">||</button>
 
       <div class="character-wrap" id="charWrap">
         <video id="sitaraIdle" src="idle.mp4.mp4" autoplay loop muted playsinline></video>
         <img id="sitaraTalk" src="talk.mp4.gif" alt="Sitara Talking" style="display:none;" />
       </div>
 
-      <button class="side-ctrl right" onclick="repeatLast()" title="Repeat">🔁</button>
+      <button class="side-ctrl right" onclick="setApiKey()" title="API Key">🔑</button>
     </div>
 
     <div class="chips-row">
-      <button class="chip-btn" onclick="quickAsk('একটা সুন্দর বাংলা গানের নাম বলো')">🎵 Gaane</button>
-      <button class="chip-btn" onclick="quickAsk('আজকের জন্য একটা ভালো টিপস দাও')">📖 Padhai</button>
-      <button class="chip-btn" onclick="quickAsk('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">📘 Journal</button>
+      <button class="chip-btn" onclick="sendTextToLive('একটা সুন্দর বাংলা গানের নাম বলো')">🎵 Gaane</button>
+      <button class="chip-btn" onclick="sendTextToLive('আজকের জন্য একটা ভালো টিপস দাও')">📖 Padhai</button>
+      <button class="chip-btn" onclick="sendTextToLive('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">📘 Journal</button>
     </div>
 
     <div class="cards-row">
       <div class="glass-card">
-        <small>Mausam</small>
-        <strong>22°</strong>
-        <span>Partly cloudy<br>58%</span>
+        <small>Voice</small>
+        <strong>Aoede</strong>
+        <span>Gemini Live<br>HD Audio</span>
       </div>
       <div class="glass-card">
         <small>Aaj</small>
@@ -445,37 +443,38 @@
       <div class="glass-card">
         <small>Mood</small>
         <strong>Khush</strong>
-        <span>Josh me</span>
+        <span>Real-time</span>
       </div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! আমি সিতারা। মাইকে একবার ট্যাপ করলেই লাইভ কথা বলা শুরু হবে।</div>
+    <div class="reply-line" id="replyBox">নমস্কার! প্রথমে উপরের ⚙️ আইকনে তোমার Gemini API Key দাও, তারপর নিচের মাইকে ট্যাপ করো।</div>
 
     <div class="search-pill">
-      <button class="left-dot-btn" onclick="toggleLiveMic()">✨</button>
-      <input type="text" id="userInput" placeholder="Sitara se kuch bhi poocho..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="left-dot-btn" onclick="toggleLiveSession()">✨</button>
+      <input type="text" id="userInput" placeholder="LIVE-e likheo kotha bolte paro..." onkeydown="if(event.key==='Enter') sendMessage()" />
       <button class="send-circle" onclick="sendMessage()">➤</button>
     </div>
 
     <div class="bottom-nav">
-      <button class="nav-btn" onclick="stopAllVoice()"><span class="ico">🏠</span>Home</button>
-      <button class="nav-btn" onclick="window.open('https://www.google.com', '_blank')"><span class="ico">📷</span>Scan</button>
-      <button class="mic-fab" id="micBtn" onclick="toggleLiveMic()">🎤</button>
-      <button class="nav-btn" onclick="showMemory()"><span class="ico">💡</span>Yaadein</button>
+      <button class="nav-btn" onclick="stopLiveSession()"><span class="ico">🏠</span>Home</button>
+      <button class="nav-btn" onclick="triggerYouTube()"><span class="ico">▶️</span>YT</button>
+      <button class="mic-fab" id="micBtn" onclick="toggleLiveSession()">🎤</button>
+      <button class="nav-btn" onclick="setApiKey()"><span class="ico">🔑</span>Key</button>
       <button class="nav-btn" onclick="document.getElementById('userInput').focus()"><span class="ico">💬</span>Chat</button>
     </div>
 
   </div>
 
   <script>
-    const TTS_API_URL = "https://sitara-voice-dsxm.onrender.com/tts";
     const MACRODROID_YOUTUBE_URL = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/youtube";
+    const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
-    let currentAudio = null;
-    let lastAnswer = "";
-    let recognition = null;
-    let isLiveMode = false;
-    let isSitaraBusy = false;
+    let ws = null;
+    let isLive = false;
+    let audioCtx = null;
+    let micStream = null;
+    let micProcessor = null;
+    let nextPlayTime = 0;
 
     const now = new Date();
     const hr = now.getHours();
@@ -484,7 +483,7 @@
     document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
 
     function setApiKey() {
-      const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
+      const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
       if (key !== null) {
         localStorage.setItem('gemini_key', key.trim());
         alert('API Key save hoye geche!');
@@ -508,257 +507,234 @@
       if (text) document.getElementById('statusText').innerHTML = text;
     }
 
-    function pauseMic() {
-      isSitaraBusy = true;
-      if (recognition) {
-        try { recognition.abort(); } catch (e) {}
-      }
+    function triggerYouTube() {
+      document.getElementById('replyBox').innerText = 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!';
+      fetch(MACRODROID_YOUTUBE_URL, { mode: 'no-cors' })
+        .then(() => console.log('YouTube triggered'))
+        .catch(e => console.error(e));
     }
 
-    function resumeMic() {
-      isSitaraBusy = false;
-      if (isLiveMode) {
-        setSpeakingUI(false, 'Live: Sun rahi hai...');
-        setTimeout(() => {
-          startRecognitionLoop();
-        }, 450);
-      } else {
-        setSpeakingUI(false, 'Mic chap diye<br>LIVE shuru koro');
+    // Float32 Audio to Base64 PCM16 (16kHz for Gemini Mic)
+    function floatTo16BitPCMBase64(float32Array) {
+      const pcm16 = new Int16Array(float32Array.length);
+      for (let i = 0; i < float32Array.length; i++) {
+        let s = Math.max(-1, Math.min(1, float32Array[i]));
+        pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
       }
+      let binary = '';
+      const bytes = new Uint8Array(pcm16.buffer);
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
     }
 
-    function startRecognitionLoop() {
-      if (!isLiveMode || isSitaraBusy) return;
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
+    // Base64 PCM16 (24kHz from Gemini) to Speaker Playback
+    function playGeminiAudioChunk(base64Data) {
+      if (!audioCtx) return;
+      const binary = atob(base64Data);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const pcm16 = new Int16Array(bytes.buffer);
+      const float32 = new Float32Array(pcm16.length);
+      for (let i = 0; i < pcm16.length; i++) float32[i] = pcm16[i] / 32768.0;
+
+      const buffer = audioCtx.createBuffer(1, float32.length, 24000);
+      buffer.getChannelData(0).set(float32);
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+
+      const startTime = Math.max(audioCtx.currentTime, nextPlayTime);
+      source.start(startTime);
+      nextPlayTime = startTime + buffer.duration;
+
+      setSpeakingUI(true, 'Bol rahi hai...');
+      source.onended = () => {
+        if (audioCtx && audioCtx.currentTime >= nextPlayTime - 0.05) {
+          setSpeakingUI(false, isLive ? 'Live: Sun rahi hai...' : 'Mic chap diye<br>LIVE shuru koro');
+        }
+      };
+    }
+
+    async function startLiveSession() {
+      const apiKey = (localStorage.getItem('gemini_key') || '').trim();
+      if (!apiKey) {
+        alert('Prothome uporer ⚙️ icon-e tap kore Gemini API Key dao!');
+        setApiKey();
+        return;
+      }
+
+      const replyBox = document.getElementById('replyBox');
+      replyBox.innerText = 'Gemini Live কানেক্ট হচ্ছে...';
 
       try {
-        if (recognition) {
-          try { recognition.abort(); } catch (e) {}
-        }
-        recognition = new SpeechRec();
-        recognition.lang = 'bn-IN';
-        recognition.continuous = false;
-        recognition.interimResults = false;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        await audioCtx.resume();
+        nextPlayTime = audioCtx.currentTime;
 
-        recognition.onresult = (e) => {
-          const text = e.results[0][0].transcript.trim();
-          if (!text) return;
-          document.getElementById('userInput').value = text;
-          pauseMic();
-          askSitara(text);
+        ws = new WebSocket(`${GEMINI_LIVE_WS_URL}?key=${apiKey}`);
+
+        ws.onopen = async () => {
+          // Gemini Live Setup (Audio response + Bengali female voice "Aoede")
+          const setupMsg = {
+            setup: {
+              model: "models/gemini-2.0-flash-exp",
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: "Aoede" // Mishti o natural meyer kontho
+                    }
+                  }
+                }
+              },
+              systemInstruction: {
+                parts: [{
+                  text: "তোমার নাম সিতারা। তুমি গোলাপের বন্ধু ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সাধারণ মানুষের মতো সহজ, মিষ্টি, হাসিখুশি ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো। গোলাপ যদি ইউটিউব খুলতে বলে, তাহলে openYouTube টুল কল করবে।"
+                }]
+              },
+              tools: [{
+                functionDeclarations: [{
+                  name: "openYouTube",
+                  description: "ইউটিউব (YouTube) অ্যাপ ফোনে খুলে দেয়।"
+                }]
+              }]
+            }
+          };
+          ws.send(JSON.stringify(setupMsg));
+
+          isLive = true;
+          document.getElementById('micBtn').classList.add('listening');
+          document.getElementById('liveBadge').classList.add('on');
+          document.getElementById('liveBadge').innerText = 'LIVE';
+          setSpeakingUI(false, 'Live: Sun rahi hai...');
+          replyBox.innerText = 'লাইভ চালু! এবার সাধারণভাবে বাংলায় কথা বলো।';
+
+          // Microphone Audio Streaming
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+          const micSource = audioCtx.createMediaStreamSource(micStream);
+          micProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+
+          micProcessor.onaudioprocess = (e) => {
+            if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
+            const inputData = e.inputBuffer.getChannelData(0);
+            const base64Audio = floatTo16BitPCMBase64(inputData);
+            ws.send(JSON.stringify({
+              realtimeInput: {
+                mediaChunks: [{
+                  mimeType: "audio/pcm;rate=16000",
+                  data: base64Audio
+                }]
+              }
+            }));
+          };
+
+          micSource.connect(micProcessor);
+          micProcessor.connect(audioCtx.destination);
         };
 
-        recognition.onerror = (e) => {
-          console.log('Mic error:', e.error);
-        };
+        ws.onmessage = async (event) => {
+          let dataText = event.data;
+          if (event.data instanceof Blob) {
+            dataText = await event.data.text();
+          }
+          const msg = JSON.parse(dataText);
 
-        recognition.onend = () => {
-          if (isLiveMode && !isSitaraBusy) {
-            setTimeout(() => startRecognitionLoop(), 300);
+          // Function call (YouTube খোলার জন্য)
+          if (msg.toolCall && msg.toolCall.functionCalls) {
+            for (const fc of msg.toolCall.functionCalls) {
+              if (fc.name === 'openYouTube') {
+                triggerYouTube();
+                ws.send(JSON.stringify({
+                  toolResponse: {
+                    functionResponses: [{
+                      id: fc.id,
+                      name: fc.name,
+                      response: { result: "YouTube khule dewa hoyeche." }
+                    }]
+                  }
+                }));
+              }
+            }
+          }
+
+          // Audio Output Play
+          const parts = msg.serverContent?.modelTurn?.parts || [];
+          for (const part of parts) {
+            if (part.inlineData && part.inlineData.data) {
+              playGeminiAudioChunk(part.inlineData.data);
+            }
+            if (part.text) {
+              replyBox.innerText = part.text;
+            }
           }
         };
 
-        recognition.start();
+        ws.onerror = (err) => {
+          console.error('WS Error:', err);
+          replyBox.innerText = 'কানেকশনে সমস্যা হয়েছে। API Key বা নেট চেক করো।';
+          stopLiveSession();
+        };
+
+        ws.onclose = () => {
+          stopLiveSession();
+        };
+
       } catch (err) {
-        console.log('Start error:', err);
+        console.error(err);
+        replyBox.innerText = 'মাইক পারমিশন বা API Key চেক করো।';
+        stopLiveSession();
       }
     }
 
-    function toggleLiveMic() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert('Chrome browser use koro.'); return; }
-      const micBtn = document.getElementById('micBtn');
-      const liveBadge = document.getElementById('liveBadge');
+    function stopLiveSession() {
+      isLive = false;
+      if (micProcessor) { micProcessor.disconnect(); micProcessor = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
 
-      if (isLiveMode) {
-        isLiveMode = false;
-        isSitaraBusy = false;
-        if (recognition) { try { recognition.abort(); } catch (e) {} }
-        stopAllVoice();
-        micBtn.classList.remove('listening');
-        liveBadge.classList.remove('on');
-        liveBadge.innerText = 'OFF';
-        setSpeakingUI(false, 'Live bondho<br>ache');
-      } else {
-        isLiveMode = true;
-        isSitaraBusy = false;
-        micBtn.classList.add('listening');
-        liveBadge.classList.add('on');
-        liveBadge.innerText = 'LIVE';
-        setSpeakingUI(false, 'Live: Sun rahi hai...');
-        startRecognitionLoop();
-      }
+      document.getElementById('micBtn').classList.remove('listening');
+      document.getElementById('liveBadge').classList.remove('on');
+      document.getElementById('liveBadge').innerText = 'OFF';
+      setSpeakingUI(false, 'Live bondho<br>ache');
     }
 
-    function stopAllVoice() {
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
-      }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      resumeMic();
+    function toggleLiveSession() {
+      if (isLive) stopLiveSession();
+      else startLiveSession();
     }
 
-    function repeatLast() {
-      if (lastAnswer) {
-        pauseMic();
-        speakBengali(lastAnswer);
-      }
-    }
-
-    function fallbackSpeak(cleanText) {
-      if (!('speechSynthesis' in window)) {
-        resumeMic();
+    function sendTextToLive(text) {
+      if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) {
+        alert('Prothome niche mic button-e tap kore LIVE chalu koro!');
         return;
       }
-      window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance(cleanText);
-      msg.lang = 'bn-IN';
-      const voices = window.speechSynthesis.getVoices();
-      const bnVoice = voices.find(v => v.lang === 'bn-IN' && v.name.toLowerCase().includes('female'))
-                   || voices.find(v => v.lang === 'bn-IN');
-      if (bnVoice) msg.voice = bnVoice;
-      msg.rate = 0.94;
-      msg.pitch = 1.05;
-      msg.onstart = () => setSpeakingUI(true, 'Bol rahi hai...');
-      msg.onend = () => resumeMic();
-      msg.onerror = () => resumeMic();
-      window.speechSynthesis.speak(msg);
-    }
-
-    async function speakBengali(text) {
-      const cleanText = (text || '').replace(/[*#_`~]/g, '').trim();
-      if (!cleanText) {
-        resumeMic();
-        return;
-      }
-      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-      try {
-        setSpeakingUI(false, 'Soch rahi hai...');
-        const res = await fetch(TTS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: cleanText })
-        });
-        if (!res.ok) throw new Error("TTS API error");
-
-        const blob = await res.blob();
-        const audioUrl = URL.createObjectURL(blob);
-        const audio = new Audio(audioUrl);
-        currentAudio = audio;
-
-        audio.onplay = () => setSpeakingUI(true, 'Bol rahi hai...');
-        audio.onended = () => {
-          URL.revokeObjectURL(audioUrl);
-          resumeMic();
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(audioUrl);
-          resumeMic();
-        };
-        await audio.play();
-      } catch (e) {
-        fallbackSpeak(cleanText);
-      }
-    }
-
-    function openSiteWithReply(msg, url) {
-      const replyBox = document.getElementById('replyBox');
-      lastAnswer = msg;
-      replyBox.innerText = msg;
-      speakBengali(msg);
-      setTimeout(() => window.open(url, '_blank'), 800);
-    }
-
-    function openAppViaMacroDroid(msg, webhookUrl) {
-      const replyBox = document.getElementById('replyBox');
-      lastAnswer = msg;
-      replyBox.innerText = msg;
-      speakBengali(msg);
-
-      fetch(webhookUrl, { mode: 'no-cors' })
-        .then(() => console.log("MacroDroid Webhook triggered!"))
-        .catch((err) => console.error("MacroDroid Error:", err));
-    }
-
-    async function askSitara(question) {
-      const replyBox = document.getElementById('replyBox');
-      localStorage.setItem('last_topic', question);
-      const q = question.toLowerCase();
-
-      if (q.includes('google') || q.includes('গুগল')) {
-        return openSiteWithReply('হ্যাঁ, এখনই গুগল খুলে দিচ্ছি।', 'https://www.google.com');
-      }
-      if (q.includes('youtube') || q.includes('ইউটিউব')) {
-        return openAppViaMacroDroid('হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি।', MACRODROID_YOUTUBE_URL);
-      }
-      if (q.includes('facebook') || q.includes('ফেসবুক')) {
-        return openSiteWithReply('হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি।', 'https://www.facebook.com');
-      }
-      if (q.includes('instagram') || q.includes('ইনস্টাগ্রাম')) {
-        return openSiteWithReply('হ্যাঁ, এখনই ইনস্টাগ্রাম খুলে দিচ্ছি।', 'https://www.instagram.com');
-      }
-      if (q.includes('whatsapp') || q.includes('হোয়াটসঅ্যাপ')) {
-        return openSiteWithReply('হ্যাঁ, এখনই হোয়াটসঅ্যাপ খুলে দিচ্ছি।', 'https://web.whatsapp.com');
-      }
-      if (q.includes('domino') || q.includes('ডমিনোজ') || q.includes('pizza') || q.includes('পিজ্জা')) {
-        return openSiteWithReply('হ্যাঁ, ডমিনোজ ওয়েবসাইট খুলে দিচ্ছি।', 'https://pizzaonline.dominos.co.in');
-      }
-
-      setSpeakingUI(false, 'Soch rahi hai...');
-      replyBox.innerText = 'উত্তর তৈরি হচ্ছে...';
-
-      const apiKey = (localStorage.getItem('gemini_key') || '').trim();
-      if (!apiKey) {
-        const msg = 'প্রথমে উপরের ⚙️ আইকনে ট্যাপ করে তোমার Gemini API Key বসিয়ে নাও।';
-        lastAnswer = msg;
-        replyBox.innerText = msg;
-        speakBengali(msg);
-        return;
-      }
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: `তোমার নাম সিতারা। সাধারণ মানুষের মতো সহজ, মিষ্টি ও বন্ধুত্বপূর্ণ বাংলায় খুব ছোট করে (১-২ লাইনে) উত্তর দাও, যেন লাইভ কথা বলছো। শুধু বাংলা হরফে লিখবে। প্রশ্ন: ${question}`
-              }]
-            }]
-          })
-        });
-        const data = await res.json();
-        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'কোনো উত্তর পাওয়া যায়নি, আবার চেষ্টা করো।';
-        lastAnswer = answer;
-        replyBox.innerText = answer;
-        speakBengali(answer);
-      } catch (e) {
-        replyBox.innerText = 'ইন্টারনেট বা API কানেকশনে সমস্যা হয়েছে।';
-        resumeMic();
-      }
+      ws.send(JSON.stringify({
+        clientContent: {
+          turns: [{
+            role: "user",
+            parts: [{ text: text }]
+          }],
+          turnComplete: true
+        }
+      }));
     }
 
     function sendMessage() {
       const input = document.getElementById('userInput');
       if (!input.value.trim()) return;
-      pauseMic();
-      askSitara(input.value.trim());
+      sendTextToLive(input.value.trim());
       input.value = '';
-    }
-
-    function quickAsk(text) {
-      pauseMic();
-      askSitara(text);
-    }
-
-    function showMemory() {
-      const last = localStorage.getItem('last_topic') || 'এখনো কোনো কথা সেভ হয়নি।';
-      document.getElementById('replyBox').innerText = 'শেষ কথা: ' + last;
     }
   </script>
 </body>
