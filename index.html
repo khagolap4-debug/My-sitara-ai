@@ -634,3 +634,27 @@
   </script>
 </body>
 </html>
+      if (q.includes('facebook') || q.includes('ফেসবুক')) {
+        const msg = 'হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি।';
+        lastAnswer = msg;
+        replyBox.innerText = msg;
+        speakBengali(msg);
+        setTimeout(() => window.open('https://www.facebook.com', '_blank'), 800);
+        return;
+      }
+      if (q.includes('instagram') || q.includes('ইনস্টাগ্রাম')) {
+        const msg = 'হ্যাঁ, এখনই ইনস্টাগ্রাম খুলে দিচ্ছি।';
+        lastAnswer = msg;
+        replyBox.innerText = msg;
+        speakBengali(msg);
+        setTimeout(() => window.open('https://www.instagram.com', '_blank'), 800);
+        return;
+      }
+      if (q.includes('whatsapp') || q.includes('হোয়াটসঅ্যাপ')) {
+        const msg = 'হ্যাঁ, এখনই হোয়াটসঅ্যাপ খুলে দিচ্ছি।';
+        lastAnswer = msg;
+        replyBox.innerText = msg;
+        speakBengali(msg);
+        setTimeout(() => window.open('https://web.whatsapp.com', '_blank'), 800);
+        return;
+      }
