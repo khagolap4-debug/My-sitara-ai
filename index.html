@@ -472,6 +472,9 @@
 
   <script>
     const TTS_API_URL = "https://sitara-voice-dsxm.onrender.com/tts";
+    // MacroDroid Webhook URL (YouTube খোলার জন্য)
+    const MACRODROID_YOUTUBE_URL = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/youtube";
+
     let currentAudio = null;
     let lastAnswer = "";
 
@@ -572,6 +575,18 @@
       setTimeout(() => window.open(url, '_blank'), 800);
     }
 
+    // MacroDroid দিয়ে সরাসরি ফোনের অ্যাপ খোলার ফাংশন
+    function openAppViaMacroDroid(msg, webhookUrl) {
+      const replyBox = document.getElementById('replyBox');
+      lastAnswer = msg;
+      replyBox.innerText = msg;
+      speakBengali(msg);
+
+      fetch(webhookUrl, { mode: 'no-cors' })
+        .then(() => console.log("MacroDroid Webhook triggered!"))
+        .catch((err) => console.error("MacroDroid Error:", err));
+    }
+
     async function askSitara(question) {
       const replyBox = document.getElementById('replyBox');
       localStorage.setItem('last_topic', question);
@@ -580,8 +595,9 @@
       if (q.includes('google') || q.includes('গুগল')) {
         return openSiteWithReply('হ্যাঁ, এখনই গুগল খুলে দিচ্ছি।', 'https://www.google.com');
       }
+      // YouTube এখন MacroDroid দিয়ে সরাসরি ফোনের অ্যাপে খুলবে
       if (q.includes('youtube') || q.includes('ইউটিউব')) {
-        return openSiteWithReply('হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি।', 'https://www.youtube.com');
+        return openAppViaMacroDroid('হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি।', MACRODROID_YOUTUBE_URL);
       }
       if (q.includes('facebook') || q.includes('ফেসবুক')) {
         return openSiteWithReply('হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি।', 'https://www.facebook.com');
