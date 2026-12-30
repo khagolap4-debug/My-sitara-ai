@@ -467,7 +467,7 @@
 
   <script>
     const MACRODROID_YOUTUBE_URL = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/youtube";
-    const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+    const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent";
 
     let ws = null;
     let isLive = false;
@@ -581,7 +581,6 @@
       replyBox.innerText = 'Gemini Live কানেক্ট হচ্ছে...';
 
       try {
-        // Android-এ ক্লিয়ার অডিওর জন্য আলাদা Input (16kHz) ও Output (24kHz) AudioContext
         inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
         outputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
         await inputAudioCtx.resume();
@@ -593,7 +592,7 @@
         ws.onopen = async () => {
           const setupMsg = {
             setup: {
-              model: "models/gemini-2.0-flash-live-001",
+              model: "models/gemini-2.0-flash-exp",
               generationConfig: {
                 responseModalities: ["AUDIO"],
                 speechConfig: {
@@ -661,12 +660,10 @@
           }
           const msg = JSON.parse(dataText);
 
-          // Barge-in: ইউজার মাঝখানে কথা বললে আগের অডিও থামাবে
           if (msg.serverContent?.interrupted) {
             stopAllScheduledAudio();
           }
 
-          // Function call (YouTube খোলার জন্য)
           if (msg.toolCall && msg.toolCall.functionCalls) {
             for (const fc of msg.toolCall.functionCalls) {
               if (fc.name === 'openYouTube') {
@@ -684,7 +681,6 @@
             }
           }
 
-          // Audio Output Play
           const parts = msg.serverContent?.modelTurn?.parts || [];
           for (const part of parts) {
             if (part.inlineData && part.inlineData.data) {
@@ -704,7 +700,7 @@
 
         ws.onclose = (event) => {
           if (isLive) {
-            replyBox.innerText = `লাইভ বন্ধ হয়েছে (Code: ${event.code})। আবার চেষ্টা করো।`;
+            replyBox.innerText = `বন্ধ হয়েছে (Code: ${event.code}) - ${event.reason || 'কারণ জানা যায়নি'}`;
           }
           stopLiveSession();
         };
