@@ -475,7 +475,7 @@
     let lastAnswer = "";
     let recognition = null;
     let isLiveMode = false;
-    let isSitaraBusy = false; // Jokhon Sitara bhabe ba kotha bole, tokhon true
+    let isSitaraBusy = false;
 
     const now = new Date();
     const hr = now.getHours();
@@ -508,7 +508,6 @@
       if (text) document.getElementById('statusText').innerHTML = text;
     }
 
-    // Mic safely pause / resume korar Gemini-Live style engine
     function pauseMic() {
       isSitaraBusy = true;
       if (recognition) {
@@ -539,14 +538,14 @@
         }
         recognition = new SpeechRec();
         recognition.lang = 'bn-IN';
-        recognition.continuous = false; // Ekta kotha sesh holei fast response
+        recognition.continuous = false;
         recognition.interimResults = false;
 
         recognition.onresult = (e) => {
           const text = e.results[0][0].transcript.trim();
           if (!text) return;
           document.getElementById('userInput').value = text;
-          pauseMic(); // Sitara reply korar age mic pause
+          pauseMic();
           askSitara(text);
         };
 
@@ -554,7 +553,6 @@
           console.log('Mic error:', e.error);
         };
 
-        // Kotha na bolle ba timeout hole abar auto-start
         recognition.onend = () => {
           if (isLiveMode && !isSitaraBusy) {
             setTimeout(() => startRecognitionLoop(), 300);
