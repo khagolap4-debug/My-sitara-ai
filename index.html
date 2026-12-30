@@ -471,10 +471,12 @@
 
     let ws = null;
     let isLive = false;
-    let audioCtx = null;
+    let inputAudioCtx = null;
+    let outputAudioCtx = null;
     let micStream = null;
     let micProcessor = null;
     let nextPlayTime = 0;
+    let activeSources = [];
 
     const now = new Date();
     const hr = now.getHours();
@@ -500,7 +502,7 @@
       } else {
         talkGif.style.display = 'none';
         idleVid.style.display = 'block';
-        idleVid.play();
+        idleVid.play().catch(() => {});
       }
       document.getElementById('charWrap').classList.toggle('speaking', isSpeaking);
       document.getElementById('miniWave').classList.toggle('active', isSpeaking);
@@ -514,7 +516,15 @@
         .catch(e => console.error(e));
     }
 
-    // Float32 Audio to Base64 PCM16 (16kHz for Gemini Mic)
+    function stopAllScheduledAudio() {
+      for (const s of activeSources) {
+        try { s.stop(); } catch (e) {}
+      }
+      activeSources = [];
+      if (outputAudioCtx) nextPlayTime = outputAudioCtx.currentTime;
+      setSpeakingUI(false, isLive ? 'Live: Sun rahi hai...' : 'Mic chap diye<br>LIVE shuru koro');
+    }
+
     function floatTo16BitPCMBase64(float32Array) {
       const pcm16 = new Int16Array(float32Array.length);
       for (let i = 0; i < float32Array.length; i++) {
@@ -529,9 +539,8 @@
       return btoa(binary);
     }
 
-    // Base64 PCM16 (24kHz from Gemini) to Speaker Playback
     function playGeminiAudioChunk(base64Data) {
-      if (!audioCtx) return;
+      if (!outputAudioCtx) return;
       const binary = atob(base64Data);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -539,21 +548,23 @@
       const float32 = new Float32Array(pcm16.length);
       for (let i = 0; i < pcm16.length; i++) float32[i] = pcm16[i] / 32768.0;
 
-      const buffer = audioCtx.createBuffer(1, float32.length, 24000);
+      const buffer = outputAudioCtx.createBuffer(1, float32.length, 24000);
       buffer.getChannelData(0).set(float32);
 
-      const source = audioCtx.createBufferSource();
+      const source = outputAudioCtx.createBufferSource();
       source.buffer = buffer;
-      source.connect(audioCtx.destination);
+      source.connect(outputAudioCtx.destination);
 
-      const startTime = Math.max(audioCtx.currentTime, nextPlayTime);
+      const startTime = Math.max(outputAudioCtx.currentTime, nextPlayTime);
       source.start(startTime);
       nextPlayTime = startTime + buffer.duration;
+      activeSources.push(source);
 
       setSpeakingUI(true, 'Bol rahi hai...');
       source.onended = () => {
-        if (audioCtx && audioCtx.currentTime >= nextPlayTime - 0.05) {
-          setSpeakingUI(false, isLive ? 'Live: Sun rahi hai...' : 'Mic chap diye<br>LIVE shuru koro');
+        activeSources = activeSources.filter(s => s !== source);
+        if (activeSources.length === 0 && isLive) {
+          setSpeakingUI(false, 'Live: Sun rahi hai...');
         }
       };
     }
@@ -570,23 +581,25 @@
       replyBox.innerText = 'Gemini Live কানেক্ট হচ্ছে...';
 
       try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-        await audioCtx.resume();
-        nextPlayTime = audioCtx.currentTime;
+        // Android-এ ক্লিয়ার অডিওর জন্য আলাদা Input (16kHz) ও Output (24kHz) AudioContext
+        inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        outputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+        await inputAudioCtx.resume();
+        await outputAudioCtx.resume();
+        nextPlayTime = outputAudioCtx.currentTime;
 
         ws = new WebSocket(`${GEMINI_LIVE_WS_URL}?key=${apiKey}`);
 
         ws.onopen = async () => {
-          // Gemini Live Setup (Audio response + Bengali female voice "Aoede")
           const setupMsg = {
             setup: {
-              model: "models/gemini-2.0-flash-exp",
+              model: "models/gemini-2.0-flash-live-001",
               generationConfig: {
                 responseModalities: ["AUDIO"],
                 speechConfig: {
                   voiceConfig: {
                     prebuiltVoiceConfig: {
-                      voiceName: "Aoede" // Mishti o natural meyer kontho
+                      voiceName: "Aoede"
                     }
                   }
                 }
@@ -613,7 +626,6 @@
           setSpeakingUI(false, 'Live: Sun rahi hai...');
           replyBox.innerText = 'লাইভ চালু! এবার সাধারণভাবে বাংলায় কথা বলো।';
 
-          // Microphone Audio Streaming
           micStream = await navigator.mediaDevices.getUserMedia({
             audio: {
               echoCancellation: true,
@@ -621,8 +633,8 @@
               autoGainControl: true
             }
           });
-          const micSource = audioCtx.createMediaStreamSource(micStream);
-          micProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+          const micSource = inputAudioCtx.createMediaStreamSource(micStream);
+          micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
 
           micProcessor.onaudioprocess = (e) => {
             if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
@@ -639,7 +651,7 @@
           };
 
           micSource.connect(micProcessor);
-          micProcessor.connect(audioCtx.destination);
+          micProcessor.connect(inputAudioCtx.destination);
         };
 
         ws.onmessage = async (event) => {
@@ -648,6 +660,11 @@
             dataText = await event.data.text();
           }
           const msg = JSON.parse(dataText);
+
+          // Barge-in: ইউজার মাঝখানে কথা বললে আগের অডিও থামাবে
+          if (msg.serverContent?.interrupted) {
+            stopAllScheduledAudio();
+          }
 
           // Function call (YouTube খোলার জন্য)
           if (msg.toolCall && msg.toolCall.functionCalls) {
@@ -685,23 +702,28 @@
           stopLiveSession();
         };
 
-        ws.onclose = () => {
+        ws.onclose = (event) => {
+          if (isLive) {
+            replyBox.innerText = `লাইভ বন্ধ হয়েছে (Code: ${event.code})। আবার চেষ্টা করো।`;
+          }
           stopLiveSession();
         };
 
       } catch (err) {
         console.error(err);
-        replyBox.innerText = 'মাইক পারমিশন বা API Key চেক করো।';
+        replyBox.innerText = 'মাইক পারমিশন বা API Key চেক করো: ' + err.message;
         stopLiveSession();
       }
     }
 
     function stopLiveSession() {
       isLive = false;
+      stopAllScheduledAudio();
       if (micProcessor) { micProcessor.disconnect(); micProcessor = null; }
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
       if (ws) { try { ws.close(); } catch (e) {} ws = null; }
-      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      if (inputAudioCtx) { try { inputAudioCtx.close(); } catch (e) {} inputAudioCtx = null; }
+      if (outputAudioCtx) { try { outputAudioCtx.close(); } catch (e) {} outputAudioCtx = null; }
 
       document.getElementById('micBtn').classList.remove('listening');
       document.getElementById('liveBadge').classList.remove('on');
