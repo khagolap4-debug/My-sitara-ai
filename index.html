@@ -22,6 +22,24 @@
       flex-direction: column;
       justify-content: space-between;
       overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    /* Mood-based ambient background tint */
+    body.mood-sad {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.45) 0%, rgba(30, 58, 138, 0.45) 40%, rgba(15, 23, 42, 0.96) 80%),
+        linear-gradient(180deg, #0f172a 0%, #1e3a8a 45%, #0f172a 100%);
+    }
+    body.mood-angry {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(239, 68, 68, 0.45) 0%, rgba(127, 29, 29, 0.4) 40%, rgba(15, 23, 42, 0.96) 80%),
+        linear-gradient(180deg, #2a0a0a 0%, #450a0a 45%, #0f172a 100%);
+    }
+    body.mood-happy {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(234, 179, 8, 0.35) 0%, rgba(168, 85, 247, 0.4) 35%, rgba(15, 23, 42, 0.96) 75%),
+        linear-gradient(180deg, #1b1749 0%, #312578 38%, #16184b 72%, #0c102e 100%);
     }
 
     .app-shell {
@@ -155,6 +173,7 @@
       padding: 8px 14px;
       text-align: center;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
     }
     .energy-pill strong {
       display: block;
@@ -272,6 +291,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      cursor: pointer;
     }
     .glass-card small {
       font-size: 11px;
@@ -279,7 +299,7 @@
       font-weight: 500;
     }
     .glass-card strong {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       margin: 2px 0;
     }
@@ -389,7 +409,7 @@
 
     <div class="header">
       <div class="header-left">
-        <button class="icon-btn" onclick="alert('Sitara AI - Gemini Live + MacroDroid')">☰</button>
+        <button class="icon-btn" onclick="viewMemories()">🧠</button>
         <h1>Sitara</h1>
         <span class="live-badge" id="liveBadge">OFF</span>
       </div>
@@ -408,9 +428,9 @@
         </div>
       </div>
 
-      <div class="energy-pill">
-        <strong>⚡ LIVE</strong>
-        <span>Gemini</span>
+      <div class="energy-pill" onclick="viewMemories()">
+        <strong>🧠 <span id="memCount">0</span></strong>
+        <span>Memories</span>
       </div>
 
       <button class="side-ctrl left" onclick="stopLiveSession()" title="Stop">||</button>
@@ -424,9 +444,9 @@
     </div>
 
     <div class="chips-row">
+      <button class="chip-btn" onclick="sendTextToLive('আজ আমার মনটা একটু খারাপ, আমাকে কিছু ভালো কথা বলো')">💭 Mon Kharap</button>
+      <button class="chip-btn" onclick="sendTextToLive('আমার আগের কথাগুলো তোমার মনে আছে?')">🧠 Memory</button>
       <button class="chip-btn" onclick="sendTextToLive('একটা সুন্দর বাংলা গানের নাম বলো')">🎵 Gaane</button>
-      <button class="chip-btn" onclick="sendTextToLive('আজকের জন্য একটা ভালো টিপস দাও')">📖 Padhai</button>
-      <button class="chip-btn" onclick="sendTextToLive('আমাকে ২ লাইনে একটা ছোট গল্প বলো')">📘 Journal</button>
     </div>
 
     <div class="cards-row">
@@ -440,10 +460,10 @@
         <strong id="todayDay">--</strong>
         <span id="todayDate">--</span>
       </div>
-      <div class="glass-card">
+      <div class="glass-card" onclick="viewMemories()">
         <small>Mood</small>
-        <strong>Khush</strong>
-        <span>Real-time</span>
+        <strong id="moodText">Khush</strong>
+        <span id="moodHint">Tap for Memory</span>
       </div>
     </div>
 
@@ -489,11 +509,56 @@
     let nextPlayTime = 0;
     let activeSources = [];
 
+    // ====== Smart Memory System ======
+    function getMemories() {
+      try { return JSON.parse(localStorage.getItem('sitara_memories') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMemoryItem(note) {
+      const mems = getMemories();
+      const timeStr = new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+      mems.unshift(`[${timeStr}] ${note}`);
+      if (mems.length > 30) mems.pop(); // Max 30 recent memories
+      localStorage.setItem('sitara_memories', JSON.stringify(mems));
+      updateMemoryCount();
+    }
+
+    function updateMemoryCount() {
+      document.getElementById('memCount').innerText = getMemories().length;
+    }
+
+    function viewMemories() {
+      const mems = getMemories();
+      if (mems.length === 0) {
+        alert("Sitara ekhono kichu save koreni. Tomar pochondo ba moner kotha LIVE-e bolo, Sitara nijei mone rakhbe!");
+      } else {
+        const clearConfirm = confirm("Sitara যা যা মনে রেখেছে:\n\n" + mems.join("\n") + "\n\n(সব মেমোরি মুছতে চাইলে OK চাপো, রাখতে চাইলে Cancel)");
+        if (clearConfirm) {
+          localStorage.removeItem('sitara_memories');
+          updateMemoryCount();
+          alert("সব মেমোরি মুছে ফেলা হয়েছে।");
+        }
+      }
+    }
+
+    // ====== Mood UI Update ======
+    function applyMood(moodName, labelText) {
+      document.body.classList.remove('mood-sad', 'mood-angry', 'mood-happy');
+      if (moodName === 'sad') document.body.classList.add('mood-sad');
+      else if (moodName === 'angry') document.body.classList.add('mood-angry');
+      else if (moodName === 'happy') document.body.classList.add('mood-happy');
+
+      document.getElementById('moodText').innerText = labelText || moodName;
+      document.getElementById('moodHint').innerText = "Updated live";
+    }
+
     const now = new Date();
     const hr = now.getHours();
     document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
     document.getElementById('todayDay').innerText = now.getDate();
     document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
+    updateMemoryCount();
 
     function setApiKey() {
       const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
@@ -520,7 +585,6 @@
       if (text) document.getElementById('statusText').innerHTML = text;
     }
 
-    // MacroDroid Webhook কল করার কমন ফাংশন
     function triggerMacro(name, message, queryParam = "") {
       document.getElementById('replyBox').innerText = message;
       let url = MACROS[name];
@@ -595,6 +659,12 @@
       const replyBox = document.getElementById('replyBox');
       replyBox.innerText = 'Gemini Live কানেক্ট হচ্ছে...';
 
+      // Build memory context so Sitara remembers previous talks
+      const memories = getMemories();
+      const memoryText = memories.length > 0
+        ? "\nগোলাপের সম্পর্কে তোমার মনে থাকা আগের কিছু কথা:\n" + memories.join("\n")
+        : "";
+
       try {
         inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
         outputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
@@ -620,46 +690,55 @@
               },
               systemInstruction: {
                 parts: [{
-                  text: "তোমার নাম সিতারা। তুমি গোলাপের বন্ধু ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সহজ, মিষ্টি ও বন্ধুত্বপূর্ণ বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো। গোলাপ যদি ইউটিউব, ফেসবুক বা ইনস্টাগ্রাম খুলতে বলে, নিচে স্ক্রল করতে বলে, পরের গান চালাতে বলে, কাউকে কল করতে বা কল কাটতে বলে—তাহলে সাথে সাথে সেই অনুযায়ী টুল কল করবে।"
+                  text: `তোমার নাম সিতারা। তুমি গোলাপের সবচেয়ে কাছের বন্ধু, কেয়ারিং পার্টনার ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সহজ, মিষ্টি ও আন্তরিক বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো।
+
+বিশেষ নির্দেশনা (অনুভূতি ও সমাধান):
+১. গোলাপের কণ্ঠস্বর ও কথা থেকে ওর অনুভূতি (খুশি, মন খারাপ, রাগ, ক্লান্ত বা টেনশন) বোঝার চেষ্টা করবে। সাথে সাথে 'updateMood' টুল কল করে অ্যাপের মুড আপডেট করবে।
+২. গোলাপের মন খারাপ বা টেনশন থাকলে একদম কাছের বন্ধুর মতো সান্ত্বনা দেবে এবং বাস্তবসম্মত সহজ সমাধান বা উৎসাহ দেবে।
+৩. গোলাপ যদি নিজের পছন্দ, অপছন্দ, মুভি, গান, বা কোনো গুরুত্বপূর্ণ মনের কথা বলে—তাহলে 'saveMemory' টুল কল করে সেটা ভবিষ্যতের জন্য মনে রাখবে।
+৪. গোলাপ যদি ইউটিউব, ফেসবুক, ইনস্টাগ্রাম খুলতে বলে, নিচে স্ক্রল করতে বলে, পরের গান চালাতে বলে, কাউকে কল করতে বা কল কাটতে বলে—তাহলে সাথে সাথে সেই অনুযায়ী টুল কল করবে।${memoryText}`
                 }]
               },
               tools: [{
                 functionDeclarations: [
                   {
-                    name: "openYouTube",
-                    description: "ইউটিউব (YouTube) অ্যাপ খোলে বা কোনো গান/ভিডিও চালায়।"
+                    name: "updateMood",
+                    description: "গোলাপের কথা বা অনুভূতি বুঝে স্ক্রিনের মুড আপডেট করে।",
+                    parameters: {
+                      type: "OBJECT",
+                      properties: {
+                        mood: { type: "STRING", enum: ["happy", "sad", "angry", "calm"], description: "অনুভূতির ধরন" },
+                        label: { type: "STRING", description: "ছোট বাংলা বা ইংরেজি লেবেল, যেমন: Mon Kharap, Khush, Relaxed" }
+                      },
+                      required: ["mood", "label"]
+                    }
                   },
                   {
-                    name: "openFacebook",
-                    description: "ফেসবুক (Facebook) অ্যাপ খোলে।"
+                    name: "saveMemory",
+                    description: "গোলাপের পছন্দ, অনুভূতি বা কোনো গুরুত্বপূর্ণ কথা ভবিষ্যতে মনে রাখার জন্য সেভ করে।",
+                    parameters: {
+                      type: "OBJECT",
+                      properties: {
+                        note: { type: "STRING", description: "সংক্ষেপে যে কথাটি মনে রাখতে হবে" }
+                      },
+                      required: ["note"]
+                    }
                   },
-                  {
-                    name: "openInstagram",
-                    description: "ইনস্টাগ্রাম (Instagram) অ্যাপ খোলে।"
-                  },
-                  {
-                    name: "scrollDown",
-                    description: "স্ক্রিন নিচের দিকে স্ক্রল (scroll down) করে।"
-                  },
-                  {
-                    name: "nextSong",
-                    description: "গান পাল্টায় বা পরের গান (next song) চালায়।"
-                  },
+                  { name: "openYouTube", description: "ইউটিউব (YouTube) অ্যাপ খোলে।" },
+                  { name: "openFacebook", description: "ফেসবুক (Facebook) অ্যাপ খোলে।" },
+                  { name: "openInstagram", description: "ইনস্টাগ্রাম (Instagram) অ্যাপ খোলে।" },
+                  { name: "scrollDown", description: "স্ক্রিন নিচের দিকে স্ক্রল (scroll down) করে।" },
+                  { name: "nextSong", description: "গান পাল্টায় বা পরের গান (next song) চালায়।" },
                   {
                     name: "makeCall",
                     description: "কোনো নাম বা নম্বরে ফোন কল করে।",
                     parameters: {
                       type: "OBJECT",
-                      properties: {
-                        target: { type: "STRING", description: "যাকে কল করতে হবে তার নাম বা নম্বর" }
-                      },
+                      properties: { target: { type: "STRING", description: "যাকে কল করতে হবে তার নাম বা নম্বর" } },
                       required: ["target"]
                     }
                   },
-                  {
-                    name: "endCall",
-                    description: "চলমান ফোন কল কেটে দেয়।"
-                  }
+                  { name: "endCall", description: "চলমান ফোন কল কেটে দেয়।" }
                 ]
               }]
             }
@@ -671,14 +750,10 @@
           document.getElementById('liveBadge').classList.add('on');
           document.getElementById('liveBadge').innerText = 'LIVE';
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          replyBox.innerText = 'লাইভ চালু! এবার বাংলায় কথা বলো।';
+          replyBox.innerText = 'লাইভ চালু! সিতারা এখন তোমার অনুভূতি ও কথা মনে রাখতে পারবে।';
 
           micStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
-            }
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
           });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
           micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -689,10 +764,7 @@
             const base64Audio = floatTo16BitPCMBase64(inputData);
             ws.send(JSON.stringify({
               realtimeInput: {
-                mediaChunks: [{
-                  mimeType: "audio/pcm;rate=16000",
-                  data: base64Audio
-                }]
+                mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: base64Audio }]
               }
             }));
           };
@@ -703,19 +775,21 @@
 
         ws.onmessage = async (event) => {
           let dataText = event.data;
-          if (event.data instanceof Blob) {
-            dataText = await event.data.text();
-          }
+          if (event.data instanceof Blob) dataText = await event.data.text();
           const msg = JSON.parse(dataText);
 
-          if (msg.serverContent?.interrupted) {
-            stopAllScheduledAudio();
-          }
+          if (msg.serverContent?.interrupted) stopAllScheduledAudio();
 
           if (msg.toolCall && msg.toolCall.functionCalls) {
             for (const fc of msg.toolCall.functionCalls) {
               let resultMsg = "Done";
-              if (fc.name === 'openYouTube') {
+              if (fc.name === 'updateMood') {
+                applyMood(fc.args?.mood || 'calm', fc.args?.label || 'Calm');
+                resultMsg = "Mood updated.";
+              } else if (fc.name === 'saveMemory') {
+                if (fc.args?.note) saveMemoryItem(fc.args.note);
+                resultMsg = "Memory saved successfully.";
+              } else if (fc.name === 'openYouTube') {
                 triggerMacro('youtube', 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!');
                 resultMsg = "YouTube khule dewa hoyeche.";
               } else if (fc.name === 'openFacebook') {
@@ -753,30 +827,22 @@
 
           const parts = msg.serverContent?.modelTurn?.parts || [];
           for (const part of parts) {
-            if (part.inlineData && part.inlineData.data) {
-              playGeminiAudioChunk(part.inlineData.data);
-            }
-            if (part.text) {
-              replyBox.innerText = part.text;
-            }
+            if (part.inlineData && part.inlineData.data) playGeminiAudioChunk(part.inlineData.data);
+            if (part.text) replyBox.innerText = part.text;
           }
         };
 
-        ws.onerror = (err) => {
-          console.error('WS Error:', err);
+        ws.onerror = () => {
           replyBox.innerText = 'কানেকশনে সমস্যা হয়েছে। API Key বা নেট চেক করো।';
           stopLiveSession();
         };
 
         ws.onclose = (event) => {
-          if (isLive) {
-            replyBox.innerText = `বন্ধ হয়েছে (Code: ${event.code}) - ${event.reason || 'কারণ জানা যায়নি'}`;
-          }
+          if (isLive) replyBox.innerText = `বন্ধ হয়েছে (Code: ${event.code}) - ${event.reason || 'কারণ জানা যায়নি'}`;
           stopLiveSession();
         };
 
       } catch (err) {
-        console.error(err);
         replyBox.innerText = 'মাইক পারমিশন বা API Key চেক করো: ' + err.message;
         stopLiveSession();
       }
@@ -809,10 +875,7 @@
       }
       ws.send(JSON.stringify({
         clientContent: {
-          turns: [{
-            role: "user",
-            parts: [{ text: text }]
-          }],
+          turns: [{ role: "user", parts: [{ text: text }] }],
           turnComplete: true
         }
       }));
