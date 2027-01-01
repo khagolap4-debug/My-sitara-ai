@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sitara AI - Gemini Live</title>
+  <title>Sitara AI - AI Office & Live</title>
   <style>
     * {
       margin: 0;
@@ -25,7 +25,6 @@
       transition: background 0.6s ease;
     }
 
-    /* Mood-based ambient background tint */
     body.mood-sad {
       background:
         radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.45) 0%, rgba(30, 58, 138, 0.45) 40%, rgba(15, 23, 42, 0.96) 80%),
@@ -35,11 +34,6 @@
       background:
         radial-gradient(circle at 50% 34%, rgba(239, 68, 68, 0.45) 0%, rgba(127, 29, 29, 0.4) 40%, rgba(15, 23, 42, 0.96) 80%),
         linear-gradient(180deg, #2a0a0a 0%, #450a0a 45%, #0f172a 100%);
-    }
-    body.mood-happy {
-      background:
-        radial-gradient(circle at 50% 34%, rgba(234, 179, 8, 0.35) 0%, rgba(168, 85, 247, 0.4) 35%, rgba(15, 23, 42, 0.96) 75%),
-        linear-gradient(180deg, #1b1749 0%, #312578 38%, #16184b 72%, #0c102e 100%);
     }
 
     .app-shell {
@@ -58,19 +52,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px 4px;
+      padding: 12px 16px 4px;
       z-index: 5;
     }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .header-left h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left h1 { font-size: 21px; font-weight: 700; letter-spacing: 0.4px; }
     .live-badge {
       font-size: 10px;
       font-weight: 700;
@@ -78,81 +64,44 @@
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.15);
       color: #cbd5e1;
-      letter-spacing: 0.5px;
     }
     .live-badge.on {
       background: #ef4444;
       color: #fff;
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
     }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
     .icon-btn {
       background: transparent;
       border: none;
       color: #e2e8f0;
-      font-size: 20px;
+      font-size: 19px;
       width: 34px;
       height: 34px;
       border-radius: 10px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .hero {
       position: relative;
       padding: 4px 16px 0;
-      height: 315px;
+      height: 235px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
     }
-
     .greeting-box {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 16px;
       z-index: 4;
       max-width: 145px;
     }
-    .greeting-box p {
-      font-size: 13px;
-      color: #e0e7ff;
-      font-weight: 500;
-    }
-    .greeting-box h2 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      margin-top: 1px;
-    }
-    .status-line {
-      margin-top: 22px;
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.3;
-    }
-    .mini-wave {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      margin-top: 6px;
-      height: 14px;
-    }
-    .mini-wave span {
-      width: 3px;
-      height: 5px;
-      background: #c4b5fd;
-      border-radius: 3px;
-    }
-    .mini-wave.active span {
-      animation: eqWave 0.55s ease-in-out infinite alternate;
-    }
+    .greeting-box p { font-size: 12px; color: #e0e7ff; }
+    .greeting-box h2 { font-size: 20px; font-weight: 800; margin-top: 1px; }
+    .status-line { margin-top: 14px; font-size: 11.5px; color: #cbd5e1; line-height: 1.3; }
+    .mini-wave { display: flex; align-items: center; gap: 3px; margin-top: 6px; height: 14px; }
+    .mini-wave span { width: 3px; height: 5px; background: #c4b5fd; border-radius: 3px; }
+    .mini-wave.active span { animation: eqWave 0.55s ease-in-out infinite alternate; }
     .mini-wave.active span:nth-child(2) { animation-delay: 0.12s; }
     .mini-wave.active span:nth-child(3) { animation-delay: 0.24s; }
     .mini-wave.active span:nth-child(4) { animation-delay: 0.36s; }
@@ -163,27 +112,19 @@
 
     .energy-pill {
       position: absolute;
-      top: 18px;
+      top: 12px;
       right: 16px;
       z-index: 4;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 8px 14px;
+      border-radius: 16px;
+      padding: 6px 12px;
       text-align: center;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
       cursor: pointer;
     }
-    .energy-pill strong {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .energy-pill span {
-      font-size: 11px;
-      color: #e0e7ff;
-    }
+    .energy-pill strong { display: block; font-size: 13px; font-weight: 700; }
+    .energy-pill span { font-size: 10px; color: #e0e7ff; }
 
     .character-wrap {
       position: relative;
@@ -196,172 +137,138 @@
     .character-wrap::before {
       content: "";
       position: absolute;
-      width: 220px;
-      height: 220px;
+      width: 185px;
+      height: 185px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.55) 0%, rgba(59, 130, 246, 0.28) 55%, transparent 75%);
-      bottom: 35px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.55) 0%, rgba(59, 130, 246, 0.25) 55%, transparent 75%);
+      bottom: 20px;
       z-index: 1;
       filter: blur(14px);
-      transition: all 0.3s ease;
     }
     .character-wrap.speaking::before {
-      width: 250px;
-      height: 250px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.75) 0%, rgba(168, 85, 247, 0.45) 55%, transparent 75%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.8) 0%, rgba(168, 85, 247, 0.45) 55%, transparent 75%);
       animation: auraPulse 0.8s ease-in-out infinite alternate;
     }
     @keyframes auraPulse {
       from { transform: scale(0.95); opacity: 0.75; }
       to { transform: scale(1.12); opacity: 1; }
     }
-
     .character-wrap video,
     .character-wrap img {
       position: relative;
       z-index: 2;
-      height: 300px;
-      max-width: 245px;
+      height: 225px;
+      max-width: 195px;
       object-fit: cover;
-      border-radius: 22px;
-      filter: drop-shadow(0 8px 22px rgba(99, 102, 241, 0.65));
+      border-radius: 20px;
+      filter: drop-shadow(0 8px 20px rgba(99, 102, 241, 0.65));
     }
 
-    .character-wrap.speaking img {
-      filter: drop-shadow(0 10px 28px rgba(56, 189, 248, 0.85));
-    }
-
-    .side-ctrl {
-      position: absolute;
-      bottom: 52px;
-      z-index: 5;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(10px);
-      color: #fff;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .side-ctrl.left { left: 26px; }
-    .side-ctrl.right { right: 26px; }
-
-    .chips-row {
+    /* AI Office 4 Agents Grid */
+    .office-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #93c5fd;
+      text-transform: uppercase;
+      padding: 6px 16px 4px;
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      padding: 6px 14px 10px;
-      z-index: 4;
-    }
-    .chip-btn {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(12px);
-      border-radius: 22px;
-      padding: 8px 6px;
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 500;
-      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
     }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding: 0 14px 8px;
+    }
+    .agent-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 10px 10px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .agent-card:hover, .agent-card.active {
+      border-color: #38bdf8;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+      transform: translateY(-1px);
+    }
+    .agent-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+    }
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+    }
+    .agent-card.active .agent-dot {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .agent-card strong { font-size: 12.5px; color: #f8fafc; }
+    .agent-card small { font-size: 10px; color: #94a3b8; }
 
+    /* Info Row */
     .cards-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 0 14px 10px;
+      gap: 8px;
+      padding: 0 14px 8px;
     }
     .glass-card {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(37, 99, 235, 0.22));
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(14px);
-      border-radius: 18px;
-      padding: 12px 10px;
-      min-height: 98px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(37, 99, 235, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 8px 10px;
       cursor: pointer;
     }
-    .glass-card small {
-      font-size: 11px;
-      color: #dbeafe;
-      font-weight: 500;
-    }
-    .glass-card strong {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 2px 0;
-    }
-    .glass-card span {
-      font-size: 10.5px;
-      color: #e2e8f0;
-    }
+    .glass-card small { font-size: 10px; color: #dbeafe; }
+    .glass-card strong { display: block; font-size: 14px; margin-top: 2px; }
 
     .reply-line {
       margin: 0 14px 8px;
       padding: 8px 12px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(165, 180, 252, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(165, 180, 252, 0.24);
       border-radius: 14px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: #f1f5f9;
-      max-height: 58px;
+      max-height: 62px;
       overflow-y: auto;
       line-height: 1.4;
     }
 
     .search-pill {
-      margin: 0 14px 12px;
+      margin: 0 14px 10px;
       padding: 6px 8px 6px 10px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(14px);
       border-radius: 26px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .left-dot-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #06b6d4, #6366f1);
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #06b6d4, #6366f1); color: #fff; cursor: pointer;
     }
     .search-pill input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #fff;
-      font-size: 13.5px;
+      flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 13px;
     }
-    .search-pill input::placeholder {
-      color: #cbd5e1;
-    }
+    .search-pill input::placeholder { color: #cbd5e1; }
     .send-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; cursor: pointer;
     }
 
     .bottom-nav {
@@ -369,39 +276,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(12, 16, 46, 0.86);
+      background: rgba(12, 16, 46, 0.9);
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
     .nav-btn {
-      background: transparent;
-      border: none;
-      color: #cbd5e1;
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      width: 48px;
+      background: transparent; border: none; color: #cbd5e1; font-size: 10.5px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; width: 48px;
     }
     .nav-btn span.ico { font-size: 17px; }
     .mic-fab {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
+      width: 56px; height: 56px; border-radius: 50%;
       border: 3px solid rgba(186, 230, 253, 0.85);
       background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
-      color: #fff;
-      font-size: 24px;
-      margin-top: -26px;
-      box-shadow: 0 0 26px rgba(0, 210, 255, 0.8);
-      cursor: pointer;
+      color: #fff; font-size: 23px; margin-top: -24px;
+      box-shadow: 0 0 24px rgba(0, 210, 255, 0.75); cursor: pointer;
     }
-    .mic-fab.listening {
-      background: #ef4444;
-      border-color: #fecaca;
-      animation: auraPulse 0.6s infinite alternate;
-    }
+    .mic-fab.listening { background: #ef4444; border-color: #fecaca; animation: auraPulse 0.6s infinite alternate; }
   </style>
 </head>
 <body>
@@ -410,10 +300,10 @@
     <div class="header">
       <div class="header-left">
         <button class="icon-btn" onclick="viewMemories()">🧠</button>
-        <h1>Sitara</h1>
+        <h1>Sitara Office</h1>
         <span class="live-badge" id="liveBadge">OFF</span>
       </div>
-      <div class="header-right">
+      <div>
         <button class="icon-btn" onclick="setApiKey()">⚙️</button>
       </div>
     </div>
@@ -422,7 +312,7 @@
       <div class="greeting-box">
         <p id="greetTime">Good evening,</p>
         <h2>Golap</h2>
-        <div class="status-line" id="statusText">Mic chap diye<br>LIVE shuru koro</div>
+        <div class="status-line" id="statusText">Mic chap diye<br>Meeting shuru koro</div>
         <div class="mini-wave" id="miniWave">
           <span></span><span></span><span></span><span></span>
         </div>
@@ -433,45 +323,60 @@
         <span>Memories</span>
       </div>
 
-      <button class="side-ctrl left" onclick="stopLiveSession()" title="Stop">||</button>
-
       <div class="character-wrap" id="charWrap">
         <video id="sitaraIdle" src="idle.mp4.mp4" autoplay loop muted playsinline></video>
         <img id="sitaraTalk" src="talk.mp4.gif" alt="Sitara Talking" style="display:none;" />
       </div>
-
-      <button class="side-ctrl right" onclick="setApiKey()" title="API Key">🔑</button>
     </div>
 
-    <div class="chips-row">
-      <button class="chip-btn" onclick="sendTextToLive('আজ আমার মনটা একটু খারাপ, আমাকে কিছু ভালো কথা বলো')">💭 Mon Kharap</button>
-      <button class="chip-btn" onclick="sendTextToLive('আমার আগের কথাগুলো তোমার মনে আছে?')">🧠 Memory</button>
-      <button class="chip-btn" onclick="sendTextToLive('একটা সুন্দর বাংলা গানের নাম বলো')">🎵 Gaane</button>
+    <!-- AI OFFICE: 4 SPECIALIZED AGENTS -->
+    <div class="office-title">
+      <span>⚡ AI Team Agents</span>
+      <span id="activeAgentLabel">Sitara (Boss)</span>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card" id="agent-movie" onclick="activateAgent('movie')">
+        <div class="agent-top">🎬 <span class="agent-dot"></span></div>
+        <strong>3D Movie Agent</strong>
+        <small>Story, Animation & Script</small>
+      </div>
+      <div class="agent-card" id="agent-publish" onclick="activateAgent('publish')">
+        <div class="agent-top">📅 <span class="agent-dot"></span></div>
+        <strong>Publishing Agent</strong>
+        <small>YT, Insta & FB Schedule</small>
+      </div>
+      <div class="agent-card" id="agent-dm" onclick="activateAgent('dm')">
+        <div class="agent-top">💬 <span class="agent-dot"></span></div>
+        <strong>DM Agent</strong>
+        <small>Comment & Message Reply</small>
+      </div>
+      <div class="agent-card" id="agent-calls" onclick="activateAgent('calls')">
+        <div class="agent-top">📞 <span class="agent-dot"></span></div>
+        <strong>Calls Agent</strong>
+        <small>Call Info & English Talk</small>
+      </div>
     </div>
 
     <div class="cards-row">
       <div class="glass-card">
         <small>Voice</small>
         <strong>Aoede</strong>
-        <span>Gemini Live<br>HD Audio</span>
       </div>
       <div class="glass-card">
         <small>Aaj</small>
-        <strong id="todayDay">--</strong>
-        <span id="todayDate">--</span>
+        <strong id="todayDate">--</strong>
       </div>
       <div class="glass-card" onclick="viewMemories()">
         <small>Mood</small>
         <strong id="moodText">Khush</strong>
-        <span id="moodHint">Tap for Memory</span>
       </div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! প্রথমে উপরের ⚙️ আইকনে তোমার Gemini API Key দাও, তারপর নিচের মাইকে ট্যাপ করো।</div>
+    <div class="reply-line" id="replyBox">নমস্কার বস! নিচের যেকোনো Agent-এ ট্যাপ করো অথবা মাইকে ক্লিক করে "মর্নিং মিটিং শুরু করো" বলো।</div>
 
     <div class="search-pill">
       <button class="left-dot-btn" onclick="toggleLiveSession()">✨</button>
-      <input type="text" id="userInput" placeholder="LIVE-e likheo kotha bolte paro..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <input type="text" id="userInput" placeholder="Agent-ke kono kaaj dao..." onkeydown="if(event.key==='Enter') sendMessage()" />
       <button class="send-circle" onclick="sendMessage()">➤</button>
     </div>
 
@@ -486,7 +391,6 @@
   </div>
 
   <script>
-    // ====== MacroDroid Webhook Base ID ======
     const MACRO_BASE = "https://trigger.macrodroid.com/0155ca3c-da80-47c2-9339-07f452867304/";
     const MACROS = {
       youtube: MACRO_BASE + "youtube",
@@ -509,59 +413,73 @@
     let nextPlayTime = 0;
     let activeSources = [];
 
-    // ====== Smart Memory System ======
+    const AGENT_INFO = {
+      movie: { title: "3D Movie Agent", prompt: "এখন তুমি 3D Movie Agent হিসেবে কাজ করো। গোলাপের জন্য ছোট 3D ভিডিও/গল্পের স্ক্রিপ্ট, সিন প্ল্যান বা কোড আইডিয়া দাও।" },
+      publish: { title: "Publishing Agent", prompt: "এখন তুমি Publishing Agent হিসেবে কাজ করো। Instagram, YouTube এবং Facebook-এর জন্য রিলস/ভিডিওর ২০ দিনের শিডিউল, ক্যাপশন বা হ্যাশট্যাগ প্ল্যান দাও।" },
+      dm: { title: "DM Agent", prompt: "এখন তুমি DM Agent হিসেবে কাজ করো। কাস্টমার বা ফলোয়ারদের কমেন্ট ও ইনবক্স মেসেজের (DM) সুন্দর ও প্রফেশনাল রিপ্লাই লিখে দাও।" },
+      calls: { title: "Calls Agent", prompt: "এখন তুমি Calls Agent হিসেবে কাজ করো। জরুরি ফোন কল বা বিদেশি ক্লায়েন্টের সাথে ইংরেজিতে কথা বলার জন্য শর্ট ও স্মার্ট রিপ্লাই তৈরি করে দাও।" }
+    };
+
+    function highlightAgent(agentId) {
+      document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+      if (agentId && AGENT_INFO[agentId]) {
+        document.getElementById('agent-' + agentId).classList.add('active');
+        document.getElementById('activeAgentLabel').innerText = AGENT_INFO[agentId].title;
+      } else {
+        document.getElementById('activeAgentLabel').innerText = "Sitara (Boss)";
+      }
+    }
+
+    function activateAgent(agentId) {
+      highlightAgent(agentId);
+      const info = AGENT_INFO[agentId];
+      if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) {
+        document.getElementById('replyBox').innerText = `${info.title} সিলেক্ট হয়েছে! কাজ শুরু করতে নিচের মাইক বাটনে ট্যাপ করে LIVE চালু করো।`;
+        return;
+      }
+      sendTextToLive(info.prompt);
+    }
+
+    // ====== Smart Memory ======
     function getMemories() {
       try { return JSON.parse(localStorage.getItem('sitara_memories') || '[]'); }
       catch { return []; }
     }
-
     function saveMemoryItem(note) {
       const mems = getMemories();
       const timeStr = new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
       mems.unshift(`[${timeStr}] ${note}`);
-      if (mems.length > 30) mems.pop(); // Max 30 recent memories
+      if (mems.length > 30) mems.pop();
       localStorage.setItem('sitara_memories', JSON.stringify(mems));
-      updateMemoryCount();
+      document.getElementById('memCount').innerText = mems.length;
     }
-
-    function updateMemoryCount() {
-      document.getElementById('memCount').innerText = getMemories().length;
-    }
-
     function viewMemories() {
       const mems = getMemories();
       if (mems.length === 0) {
-        alert("Sitara ekhono kichu save koreni. Tomar pochondo ba moner kotha LIVE-e bolo, Sitara nijei mone rakhbe!");
+        alert("Sitara ekhono kichu save koreni. Tomar pochondo ba AI Office-er kaaj LIVE-e bolo, Sitara save rakhbe!");
       } else {
-        const clearConfirm = confirm("Sitara যা যা মনে রেখেছে:\n\n" + mems.join("\n") + "\n\n(সব মেমোরি মুছতে চাইলে OK চাপো, রাখতে চাইলে Cancel)");
-        if (clearConfirm) {
+        if (confirm("Sitara যা যা মনে রেখেছে:\n\n" + mems.join("\n") + "\n\n(সব মুছতে OK, রাখতে Cancel)")) {
           localStorage.removeItem('sitara_memories');
-          updateMemoryCount();
-          alert("সব মেমোরি মুছে ফেলা হয়েছে।");
+          document.getElementById('memCount').innerText = 0;
         }
       }
     }
 
-    // ====== Mood UI Update ======
     function applyMood(moodName, labelText) {
-      document.body.classList.remove('mood-sad', 'mood-angry', 'mood-happy');
+      document.body.classList.remove('mood-sad', 'mood-angry');
       if (moodName === 'sad') document.body.classList.add('mood-sad');
       else if (moodName === 'angry') document.body.classList.add('mood-angry');
-      else if (moodName === 'happy') document.body.classList.add('mood-happy');
-
       document.getElementById('moodText').innerText = labelText || moodName;
-      document.getElementById('moodHint').innerText = "Updated live";
     }
 
     const now = new Date();
     const hr = now.getHours();
     document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
-    document.getElementById('todayDay').innerText = now.getDate();
-    document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
-    updateMemoryCount();
+    document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+    document.getElementById('memCount').innerText = getMemories().length;
 
     function setApiKey() {
-      const key = prompt('Tomar Gemini API Key dao (Google AI Studio theke):', localStorage.getItem('gemini_key') || '');
+      const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
       if (key !== null) {
         localStorage.setItem('gemini_key', key.trim());
         alert('API Key save hoye geche!');
@@ -572,13 +490,9 @@
       const idleVid = document.getElementById('sitaraIdle');
       const talkGif = document.getElementById('sitaraTalk');
       if (isSpeaking) {
-        idleVid.pause();
-        idleVid.style.display = 'none';
-        talkGif.style.display = 'block';
+        idleVid.pause(); idleVid.style.display = 'none'; talkGif.style.display = 'block';
       } else {
-        talkGif.style.display = 'none';
-        idleVid.style.display = 'block';
-        idleVid.play().catch(() => {});
+        talkGif.style.display = 'none'; idleVid.style.display = 'block'; idleVid.play().catch(() => {});
       }
       document.getElementById('charWrap').classList.toggle('speaking', isSpeaking);
       document.getElementById('miniWave').classList.toggle('active', isSpeaking);
@@ -590,18 +504,14 @@
       let url = MACROS[name];
       if (!url) return;
       if (queryParam) url += "?target=" + encodeURIComponent(queryParam);
-      fetch(url, { mode: 'no-cors' })
-        .then(() => console.log('Macro triggered:', name))
-        .catch(e => console.error('Macro error:', e));
+      fetch(url, { mode: 'no-cors' }).catch(() => {});
     }
 
     function stopAllScheduledAudio() {
-      for (const s of activeSources) {
-        try { s.stop(); } catch (e) {}
-      }
+      for (const s of activeSources) { try { s.stop(); } catch {} }
       activeSources = [];
       if (outputAudioCtx) nextPlayTime = outputAudioCtx.currentTime;
-      setSpeakingUI(false, isLive ? 'Live: Sun rahi hai...' : 'Mic chap diye<br>LIVE shuru koro');
+      setSpeakingUI(false, isLive ? 'Live: Sun rahi hai...' : 'Mic chap diye<br>Meeting shuru koro');
     }
 
     function floatTo16BitPCMBase64(float32Array) {
@@ -612,9 +522,7 @@
       }
       let binary = '';
       const bytes = new Uint8Array(pcm16.buffer);
-      for (let i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
       return btoa(binary);
     }
 
@@ -629,41 +537,28 @@
 
       const buffer = outputAudioCtx.createBuffer(1, float32.length, 24000);
       buffer.getChannelData(0).set(float32);
-
       const source = outputAudioCtx.createBufferSource();
       source.buffer = buffer;
       source.connect(outputAudioCtx.destination);
-
       const startTime = Math.max(outputAudioCtx.currentTime, nextPlayTime);
       source.start(startTime);
       nextPlayTime = startTime + buffer.duration;
       activeSources.push(source);
-
       setSpeakingUI(true, 'Bol rahi hai...');
       source.onended = () => {
         activeSources = activeSources.filter(s => s !== source);
-        if (activeSources.length === 0 && isLive) {
-          setSpeakingUI(false, 'Live: Sun rahi hai...');
-        }
+        if (activeSources.length === 0 && isLive) setSpeakingUI(false, 'Live: Sun rahi hai...');
       };
     }
 
     async function startLiveSession() {
       const apiKey = (localStorage.getItem('gemini_key') || '').trim();
-      if (!apiKey) {
-        alert('Prothome uporer ⚙️ icon-e tap kore Gemini API Key dao!');
-        setApiKey();
-        return;
-      }
+      if (!apiKey) { setApiKey(); return; }
 
       const replyBox = document.getElementById('replyBox');
-      replyBox.innerText = 'Gemini Live কানেক্ট হচ্ছে...';
-
-      // Build memory context so Sitara remembers previous talks
+      replyBox.innerText = 'AI Office লাইভ কানেক্ট হচ্ছে...';
       const memories = getMemories();
-      const memoryText = memories.length > 0
-        ? "\nগোলাপের সম্পর্কে তোমার মনে থাকা আগের কিছু কথা:\n" + memories.join("\n")
-        : "";
+      const memoryText = memories.length > 0 ? "\nমনে থাকা আগের কথা:\n" + memories.join("\n") : "";
 
       try {
         inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
@@ -673,72 +568,68 @@
         nextPlayTime = outputAudioCtx.currentTime;
 
         ws = new WebSocket(`${GEMINI_LIVE_WS_URL}?key=${apiKey}`);
-
         ws.onopen = async () => {
           const setupMsg = {
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
               generationConfig: {
                 responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: "Aoede"
-                    }
-                  }
-                }
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
               },
               systemInstruction: {
                 parts: [{
-                  text: `তোমার নাম সিতারা। তুমি গোলাপের সবচেয়ে কাছের বন্ধু, কেয়ারিং পার্টনার ও পার্সোনাল এআই অ্যাসিস্ট্যান্ট। সব সময় সহজ, মিষ্টি ও আন্তরিক বাংলায় ছোট করে কথা বলবে—ঠিক যেন ফোনে লাইভ কথা বলছো।
+                  text: `তোমার নাম সিতারা। তুমি গোলাপের পার্সোনাল এআই অ্যাসিস্ট্যান্ট এবং ওর "AI Office"-এর ম্যানেজার। তোমার অধীনে ৪টি এজেন্ট আছে:
+1. movie (3D Movie Agent): গল্প, অ্যানিমেশন স্ক্রিপ্ট, শর্ট ভিডিও আইডিয়া দেয়।
+2. publish (Publishing Agent): Instagram, YouTube, Facebook-এর শিডিউল ও ক্যাপশন বানায়।
+3. dm (DM Agent): কমেন্ট ও ইনবক্স মেসেজের রিপ্লাই লিখে দেয়।
+4. calls (Calls Agent): কল হ্যান্ডলিং ও ইংরেজিতে কথা বলার স্ক্রিপ্ট দেয়।
 
-বিশেষ নির্দেশনা (অনুভূতি ও সমাধান):
-১. গোলাপের কণ্ঠস্বর ও কথা থেকে ওর অনুভূতি (খুশি, মন খারাপ, রাগ, ক্লান্ত বা টেনশন) বোঝার চেষ্টা করবে। সাথে সাথে 'updateMood' টুল কল করে অ্যাপের মুড আপডেট করবে।
-২. গোলাপের মন খারাপ বা টেনশন থাকলে একদম কাছের বন্ধুর মতো সান্ত্বনা দেবে এবং বাস্তবসম্মত সহজ সমাধান বা উৎসাহ দেবে।
-৩. গোলাপ যদি নিজের পছন্দ, অপছন্দ, মুভি, গান, বা কোনো গুরুত্বপূর্ণ মনের কথা বলে—তাহলে 'saveMemory' টুল কল করে সেটা ভবিষ্যতের জন্য মনে রাখবে।
-৪. গোলাপ যদি ইউটিউব, ফেসবুক, ইনস্টাগ্রাম খুলতে বলে, নিচে স্ক্রল করতে বলে, পরের গান চালাতে বলে, কাউকে কল করতে বা কল কাটতে বলে—তাহলে সাথে সাথে সেই অনুযায়ী টুল কল করবে।${memoryText}`
+গোলাপ যদি কোনো এজেন্টের কাজ দেয়, সাথে সাথে 'switchAgent' টুল কল করে সেই এজেন্ট চালু করবে। ওর অনুভূতি বুঝে 'updateMood' ও দরকারি কথা 'saveMemory' দিয়ে সেভ করবে। YouTube, Facebook, Instagram, scroll, nextsong বা call বললে সেই টুল কল করবে। সব সময় সহজ ও মিষ্টি বাংলায় ছোট করে উত্তর দেবে।${memoryText}`
                 }]
               },
               tools: [{
                 functionDeclarations: [
                   {
+                    name: "switchAgent",
+                    description: "AI Office-এর নির্দিষ্ট এজেন্ট (movie, publish, dm, calls) চালু করে।",
+                    parameters: {
+                      type: "OBJECT",
+                      properties: { agent: { type: "STRING", enum: ["movie", "publish", "dm", "calls"] } },
+                      required: ["agent"]
+                    }
+                  },
+                  {
                     name: "updateMood",
-                    description: "গোলাপের কথা বা অনুভূতি বুঝে স্ক্রিনের মুড আপডেট করে।",
+                    description: "গোলাপের অনুভূতি বুঝে মুড আপডেট করে।",
                     parameters: {
                       type: "OBJECT",
                       properties: {
-                        mood: { type: "STRING", enum: ["happy", "sad", "angry", "calm"], description: "অনুভূতির ধরন" },
-                        label: { type: "STRING", description: "ছোট বাংলা বা ইংরেজি লেবেল, যেমন: Mon Kharap, Khush, Relaxed" }
+                        mood: { type: "STRING", enum: ["happy", "sad", "angry", "calm"] },
+                        label: { type: "STRING" }
                       },
                       required: ["mood", "label"]
                     }
                   },
                   {
                     name: "saveMemory",
-                    description: "গোলাপের পছন্দ, অনুভূতি বা কোনো গুরুত্বপূর্ণ কথা ভবিষ্যতে মনে রাখার জন্য সেভ করে।",
+                    description: "গুরুত্বপূর্ণ কথা বা টাস্ক সেভ করে।",
                     parameters: {
                       type: "OBJECT",
-                      properties: {
-                        note: { type: "STRING", description: "সংক্ষেপে যে কথাটি মনে রাখতে হবে" }
-                      },
+                      properties: { note: { type: "STRING" } },
                       required: ["note"]
                     }
                   },
-                  { name: "openYouTube", description: "ইউটিউব (YouTube) অ্যাপ খোলে।" },
-                  { name: "openFacebook", description: "ফেসবুক (Facebook) অ্যাপ খোলে।" },
-                  { name: "openInstagram", description: "ইনস্টাগ্রাম (Instagram) অ্যাপ খোলে।" },
-                  { name: "scrollDown", description: "স্ক্রিন নিচের দিকে স্ক্রল (scroll down) করে।" },
-                  { name: "nextSong", description: "গান পাল্টায় বা পরের গান (next song) চালায়।" },
+                  { name: "openYouTube", description: "ইউটিউব অ্যাপ খোলে।" },
+                  { name: "openFacebook", description: "ফেসবুক অ্যাপ খোলে।" },
+                  { name: "openInstagram", description: "ইনস্টাগ্রাম অ্যাপ খোলে।" },
+                  { name: "scrollDown", description: "স্ক্রিন নিচে স্ক্রল করে।" },
+                  { name: "nextSong", description: "পরের গান চালায়।" },
                   {
                     name: "makeCall",
-                    description: "কোনো নাম বা নম্বরে ফোন কল করে।",
-                    parameters: {
-                      type: "OBJECT",
-                      properties: { target: { type: "STRING", description: "যাকে কল করতে হবে তার নাম বা নম্বর" } },
-                      required: ["target"]
-                    }
+                    description: "ফোন কল করে।",
+                    parameters: { type: "OBJECT", properties: { target: { type: "STRING" } }, required: ["target"] }
                   },
-                  { name: "endCall", description: "চলমান ফোন কল কেটে দেয়।" }
+                  { name: "endCall", description: "ফোন কল কাটে।" }
                 ]
               }]
             }
@@ -750,25 +641,16 @@
           document.getElementById('liveBadge').classList.add('on');
           document.getElementById('liveBadge').innerText = 'LIVE';
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          replyBox.innerText = 'লাইভ চালু! সিতারা এখন তোমার অনুভূতি ও কথা মনে রাখতে পারবে।';
+          replyBox.innerText = 'AI Office লাইভ চালু! ৪টি এজেন্টের যেকোনো একটিকে কাজ দাও।';
 
-          micStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-          });
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
           micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
-
           micProcessor.onaudioprocess = (e) => {
             if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
-            const inputData = e.inputBuffer.getChannelData(0);
-            const base64Audio = floatTo16BitPCMBase64(inputData);
-            ws.send(JSON.stringify({
-              realtimeInput: {
-                mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: base64Audio }]
-              }
-            }));
+            const base64Audio = floatTo16BitPCMBase64(e.inputBuffer.getChannelData(0));
+            ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: base64Audio }] } }));
           };
-
           micSource.connect(micProcessor);
           micProcessor.connect(inputAudioCtx.destination);
         };
@@ -777,50 +659,28 @@
           let dataText = event.data;
           if (event.data instanceof Blob) dataText = await event.data.text();
           const msg = JSON.parse(dataText);
-
           if (msg.serverContent?.interrupted) stopAllScheduledAudio();
 
           if (msg.toolCall && msg.toolCall.functionCalls) {
             for (const fc of msg.toolCall.functionCalls) {
               let resultMsg = "Done";
-              if (fc.name === 'updateMood') {
+              if (fc.name === 'switchAgent') {
+                highlightAgent(fc.args?.agent);
+                resultMsg = `${fc.args?.agent} agent activated.`;
+              } else if (fc.name === 'updateMood') {
                 applyMood(fc.args?.mood || 'calm', fc.args?.label || 'Calm');
-                resultMsg = "Mood updated.";
               } else if (fc.name === 'saveMemory') {
                 if (fc.args?.note) saveMemoryItem(fc.args.note);
-                resultMsg = "Memory saved successfully.";
-              } else if (fc.name === 'openYouTube') {
-                triggerMacro('youtube', 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!');
-                resultMsg = "YouTube khule dewa hoyeche.";
-              } else if (fc.name === 'openFacebook') {
-                triggerMacro('facebook', 'হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি!');
-                resultMsg = "Facebook khule dewa hoyeche.";
-              } else if (fc.name === 'openInstagram') {
-                triggerMacro('instagram', 'হ্যাঁ, এখনই ইনস্টাগ্রাম খুলে দিচ্ছি!');
-                resultMsg = "Instagram khule dewa hoyeche.";
-              } else if (fc.name === 'scrollDown') {
-                triggerMacro('scrolldown', 'নিচে স্ক্রল করে দিচ্ছি।');
-                resultMsg = "Scroll down kora hoyeche.";
-              } else if (fc.name === 'nextSong') {
-                triggerMacro('nextsong', 'পরের গান চালিয়ে দিচ্ছি।');
-                resultMsg = "Next song chaliye dewa hoyeche.";
-              } else if (fc.name === 'makeCall') {
-                const target = fc.args?.target || "";
-                triggerMacro('call', `${target}-কে কল করছি...`, target);
-                resultMsg = `${target}-ke call kora hoche.`;
-              } else if (fc.name === 'endCall') {
-                triggerMacro('endcall', 'কল কেটে দিচ্ছি।');
-                resultMsg = "Call kete dewa hoyeche.";
-              }
+              } else if (fc.name === 'openYouTube') triggerMacro('youtube', 'হ্যাঁ, এখনই ইউটিউব খুলে দিচ্ছি!');
+              else if (fc.name === 'openFacebook') triggerMacro('facebook', 'হ্যাঁ, এখনই ফেসবুক খুলে দিচ্ছি!');
+              else if (fc.name === 'openInstagram') triggerMacro('instagram', 'হ্যাঁ, এখনই ইনস্টাগ্রাম খুলে দিচ্ছি!');
+              else if (fc.name === 'scrollDown') triggerMacro('scrolldown', 'নিচে স্ক্রল করে দিচ্ছি।');
+              else if (fc.name === 'nextSong') triggerMacro('nextsong', 'পরের গান চালিয়ে দিচ্ছি।');
+              else if (fc.name === 'makeCall') triggerMacro('call', `${fc.args?.target || ''}-কে কল করছি...`, fc.args?.target || '');
+              else if (fc.name === 'endCall') triggerMacro('endcall', 'কল কেটে দিচ্ছি।');
 
               ws.send(JSON.stringify({
-                toolResponse: {
-                  functionResponses: [{
-                    id: fc.id,
-                    name: fc.name,
-                    response: { result: resultMsg }
-                  }]
-                }
+                toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { result: resultMsg } }] }
               }));
             }
           }
@@ -832,18 +692,10 @@
           }
         };
 
-        ws.onerror = () => {
-          replyBox.innerText = 'কানেকশনে সমস্যা হয়েছে। API Key বা নেট চেক করো।';
-          stopLiveSession();
-        };
-
-        ws.onclose = (event) => {
-          if (isLive) replyBox.innerText = `বন্ধ হয়েছে (Code: ${event.code}) - ${event.reason || 'কারণ জানা যায়নি'}`;
-          stopLiveSession();
-        };
-
+        ws.onerror = () => { replyBox.innerText = 'কানেকশনে সমস্যা হয়েছে। API Key বা নেট চেক করো।'; stopLiveSession(); };
+        ws.onclose = () => stopLiveSession();
       } catch (err) {
-        replyBox.innerText = 'মাইক পারমিশন বা API Key চেক করো: ' + err.message;
+        replyBox.innerText = 'Error: ' + err.message;
         stopLiveSession();
       }
     }
@@ -853,10 +705,9 @@
       stopAllScheduledAudio();
       if (micProcessor) { micProcessor.disconnect(); micProcessor = null; }
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
-      if (inputAudioCtx) { try { inputAudioCtx.close(); } catch (e) {} inputAudioCtx = null; }
-      if (outputAudioCtx) { try { outputAudioCtx.close(); } catch (e) {} outputAudioCtx = null; }
-
+      if (ws) { try { ws.close(); } catch {} ws = null; }
+      if (inputAudioCtx) { try { inputAudioCtx.close(); } catch {} inputAudioCtx = null; }
+      if (outputAudioCtx) { try { outputAudioCtx.close(); } catch {} outputAudioCtx = null; }
       document.getElementById('micBtn').classList.remove('listening');
       document.getElementById('liveBadge').classList.remove('on');
       document.getElementById('liveBadge').innerText = 'OFF';
@@ -873,12 +724,7 @@
         alert('Prothome niche mic button-e tap kore LIVE chalu koro!');
         return;
       }
-      ws.send(JSON.stringify({
-        clientContent: {
-          turns: [{ role: "user", parts: [{ text: text }] }],
-          turnComplete: true
-        }
-      }));
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }));
     }
 
     function sendMessage() {
