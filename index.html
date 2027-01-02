@@ -66,7 +66,7 @@
     .agent-card strong { font-size: 11.5px; }
     .agent-card small { font-size: 9px; color: #94a3b8; }
 
-    /* 4-Card Briefing Row (Weather, Tasks, Mood, Date) */
+    /* 4-Card Briefing Row */
     .cards-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 14px 7px; }
     .glass-card { background: linear-gradient(155deg, rgba(255,255,255,0.14), rgba(37,99,235,0.2)); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 7px 6px; text-align: center; cursor: pointer; }
     .glass-card small { font-size: 9px; color: #dbeafe; display: block; }
@@ -189,7 +189,7 @@
       <div class="popup-text" id="promptText"></div>
     </div>
 
-    <!-- EMAIL / MESSAGE DRAFT BOX (ASK BEFORE SENDING) -->
+    <!-- EMAIL / MESSAGE DRAFT BOX -->
     <div class="popup-box email" id="emailBox">
       <div class="popup-head">
         <span>📧 Email / Msg Draft</span>
@@ -201,7 +201,7 @@
       <div class="popup-text" id="emailText"></div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! "Morning Briefing" বললে আবহাওয়া ও টাস্ক শোনাবে, আর "Email likho" বললে ড্রাফট বানিয়ে জিজ্ঞেস করবে!</div>
+    <div class="reply-line" id="replyBox">নমস্কার! "Morning Briefing" বললে আবহাওয়া ও টাস্ক শোনাবে, আর যেকোনো Agent-এ ট্যাপ করলেই কাজ শুরু হবে!</div>
 
     <div class="search-pill">
       <button class="left-dot-btn" onclick="sendMorningBriefing()" title="Morning Briefing">☀️</button>
@@ -284,7 +284,7 @@
       document.getElementById('fullReplyBox').innerText = msg;
     }
 
-    // Live Weather (West Bengal default fallback, auto-locates if allowed)
+    // Live Weather
     async function loadWeather() {
       try {
         const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.97&longitude=88.53&current_weather=true');
@@ -306,7 +306,7 @@
       else setReplyText(`আবহাওয়া: ${currentWeather} | টাস্ক: ${tasks.length}টি। LIVE চালু করে ☀️ বাটনে চাপো।`);
     }
 
-    // Voiceprint Lock (3-line local enrollment)
+    // Voiceprint Lock
     function setupVoiceLock() {
       const saved = localStorage.getItem('sitara_voice_owner');
       if (saved) {
@@ -316,12 +316,12 @@
         }
         return;
       }
-      const line1 = prompt("Voiceprint Step 1/3: তোমার নাম বলো (বা লেখো):");
+      const line1 = prompt("Voiceprint Step 1/2: তোমার নাম বলো (বা লেখো):");
       if (!line1) return;
-      const line2 = prompt("Voiceprint Step 2/3: একটা গোপন পাসকোড শব্দ দাও (যেমন: আমার সিতারা):");
+      const line2 = prompt("Voiceprint Step 2/2: একটা গোপন পাসকোড শব্দ দাও (যেমন: আমার সিতারা):");
       if (!line2) return;
       localStorage.setItem('sitara_voice_owner', `${line1.trim()} (Pass: ${line2.trim()})`);
-      alert("Voiceprint Lock সেভ হয়েছে! এখন শুধু তোমার পাসকোডেই সিতারা গুরুত্বপূর্ণ কাজ করবে।");
+      alert("Voiceprint Lock সেভ হয়েছে!");
     }
 
     // Video Prompt Copy Box
@@ -335,7 +335,7 @@
       navigator.clipboard.writeText(text).then(() => alert("কপি হয়ে গেছে!")).catch(() => prompt("কপি করো:", text));
     }
 
-    // Email Draft Box (Ask before sending)
+    // Email Draft Box
     function showEmailDraft(to, subject, body) {
       currentDraft = { to: to || "", subject: subject || "Message from Sitara", body: body || "" };
       document.getElementById('emailText').innerText = `To: ${currentDraft.to}\nSub: ${currentDraft.subject}\n\n${currentDraft.body}`;
@@ -386,12 +386,26 @@
       }
     }
 
+    // FIXED: Detailed AI Team Agents
     const AGENT_INFO = {
-      movie: { title: "3D Movie Agent", prompt: "এখন তুমি 3D Movie Agent হিসেবে কাজ করো।" },
-      publish: { title: "Publishing Agent", prompt: "এখন তুমি Publishing Agent হিসেবে কাজ করো।" },
-      dm: { title: "DM Agent", prompt: "এখন তুমি DM Agent হিসেবে কাজ করো।" },
-      calls: { title: "Calls Agent", prompt: "এখন তুমি Calls Agent হিসেবে কাজ করো।" }
+      movie: {
+        title: "3D Movie Agent",
+        prompt: "এখন থেকে তুমি 3D Movie Agent। আমাকে ছোট 3D গল্পের স্ক্রিপ্ট, সিন প্ল্যান এবং PixVerse/Veo-র জন্য ইংরেজি ভিডিও প্রম্পট (showVideoPrompt টুল দিয়ে) বানিয়ে দাও।"
+      },
+      publish: {
+        title: "Publishing Agent",
+        prompt: "এখন থেকে তুমি Publishing Agent। আমাকে YouTube, Instagram এবং Facebook-এর জন্য রিলস/ভিডিওর ২০ দিনের শিডিউল, ক্যাপশন এবং হ্যাশট্যাগ লিখে দাও।"
+      },
+      dm: {
+        title: "DM Agent",
+        prompt: "এখন থেকে তুমি DM Agent। কাস্টমার বা ফলোয়ারদের কমেন্ট ও ইনবক্স মেসেজের (DM) সুন্দর ও প্রফেশনাল রিপ্লাই লিখে দাও।"
+      },
+      calls: {
+        title: "Calls Agent",
+        prompt: "এখন থেকে তুমি Calls Agent। জরুরি ফোন কল বা ক্লায়েন্টের সাথে বাংলা/ইংরেজিতে কথা বলার জন্য শর্ট ও স্মার্ট স্ক্রিপ্ট তৈরি করে দাও।"
+      }
     };
+
     function highlightAgent(agentId) {
       document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
       if (agentId && AGENT_INFO[agentId]) {
@@ -399,10 +413,11 @@
         document.getElementById('activeAgentLabel').innerText = AGENT_INFO[agentId].title;
       } else document.getElementById('activeAgentLabel').innerText = "Sitara (Boss)";
     }
+
     function activateAgent(agentId) {
       highlightAgent(agentId);
       if (isLive && ws && ws.readyState === WebSocket.OPEN) sendTextToLive(AGENT_INFO[agentId].prompt);
-      else setReplyText(`${AGENT_INFO[agentId].title} সিলেক্ট হয়েছে! LIVE চালু করো।`);
+      else setReplyText(`${AGENT_INFO[agentId].title} সিলেক্ট হয়েছে! কাজ শুরু করতে LIVE চালু করো।`);
     }
 
     function applyMood(moodName, labelText) {
@@ -505,11 +520,15 @@
                   text: `তোমার নাম সিতারা। তুমি গোলাপের (${owner}) পার্সোনাল এআই। সবসময় ১ থেকে ২ লাইনে খুব ফাস্ট ও মিষ্টি বাংলায় উত্তর দেবে।
 - "Hey Sitara" বললে বলবে "হ্যাঁ বস, বলো!"
 - স্ক্রিন: "Full screen"/"Focus mode" -> 'switchScreen' ('full'), "Dashboard kholo"/"Office" -> 'switchScreen' ('office')।
-- ভিডিও প্রম্পট: ভিডিও বানাতে বললে 'showVideoPrompt' টুল কল করবে।
+- AI Team Agents (খুব জরুরি): গোলাপ কোনো এজেন্টের কাজ দিলে সাথে সাথে 'switchAgent' টুল কল করে সেই এজেন্ট চালু করবে:
+  * movie = 3D গল্প, স্ক্রিপ্ট, ভিডিও প্রম্পট (ভিডিও বানাতে বললে 'showVideoPrompt' টুলও কল করবে)
+  * publish = YT/Insta/FB শিডিউল, ক্যাপশন
+  * dm = কমেন্ট বা ইনবক্স (DM) রিপ্লাই
+  * calls = কল হ্যান্ডলিং বা ইংরেজি কথা বলার স্ক্রিপ্ট
 - ইমেইল/মেসেজ: ইমেইল লিখতে বললে 'draftEmail' টুল কল করে ড্রাফট বানাবে এবং জিজ্ঞেস করবে "পাঠাবো?"।
 - আবহাওয়া: আজকের আবহাওয়া ${currentWeather}।
 - ফোন কন্ট্রোল: Spotify/Music, Volume up/down, Lock phone, YouTube, Facebook, Instagram, Scroll, Next song, Call, End call টুল ব্যবহার করবে।
-- প্রয়োজন মতো 'saveTask', 'saveMemory', 'updateMood', 'switchAgent' টুল কল করবে।${memoryText}${taskText}`
+- প্রয়োজন মতো 'saveTask', 'saveMemory', 'updateMood' টুল কল করবে।${memoryText}${taskText}`
                 }]
               },
               tools: [{
@@ -541,7 +560,7 @@
           ['micBtn', 'fullMicBtn'].forEach(id => document.getElementById(id).classList.add('listening'));
           ['liveBadge', 'fullLiveBadge'].forEach(id => { const el = document.getElementById(id); el.classList.add('on'); el.innerText = 'LIVE'; });
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          setReplyText('লাইভ চালু! "Morning Briefing", "Spotify kholo", বা "Volume barhao" বলো।');
+          setReplyText('লাইভ চালু! যেকোনো Agent-কে কাজ দাও বা নম্বর বলে কল করো।');
 
           micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
@@ -579,7 +598,17 @@
               else if (fc.name === 'openInstagram') triggerMacro('instagram', 'ইনস্টাগ্রাম খুলে দিচ্ছি!');
               else if (fc.name === 'scrollDown') triggerMacro('scrolldown', 'নিচে স্ক্রল করে দিচ্ছি।');
               else if (fc.name === 'nextSong') triggerMacro('nextsong', 'পরের গান চালিয়ে দিচ্ছি।');
-              else if (fc.name === 'makeCall') triggerMacro('call', `${fc.args?.target || ''}-কে কল করছি...`, fc.args?.target || '');
+              else if (fc.name === 'makeCall') {
+                // FIXED: Direct tel: link for 10+ digit numbers, MacroDroid for names
+                const target = (fc.args?.target || "").trim();
+                const onlyDigits = target.replace(/[^0-9+]/g, '');
+                if (onlyDigits.length >= 10) {
+                  window.location.href = "tel:" + onlyDigits;
+                  setReplyText(`${onlyDigits}-এ কল করছি...`);
+                } else {
+                  triggerMacro('call', `${target}-কে কল করছি...`, target);
+                }
+              }
               else if (fc.name === 'endCall') triggerMacro('endcall', 'কল কেটে দিচ্ছি।');
 
               ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { result: resultMsg } }] } }));
