@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sitara AI - Office & Full Screen</title>
+  <title>Sitara AI - Office, Focus & Video Prompt</title>
   <style>
     * {
       margin: 0;
@@ -40,11 +40,9 @@
       justify-content: space-between;
       padding-bottom: 6px;
     }
-    body.full-mode .app-shell {
-      display: none;
-    }
+    body.full-mode .app-shell { display: none; }
 
-    /* SCREEN 2: FULL SCREEN (VIDEO STYLE) */
+    /* SCREEN 2: FULL SCREEN (FOCUS MODE) */
     .full-screen-view {
       display: none;
       position: fixed;
@@ -58,9 +56,7 @@
       justify-content: center;
       overflow: hidden;
     }
-    body.full-mode .full-screen-view {
-      display: flex;
-    }
+    body.full-mode .full-screen-view { display: flex; }
 
     .full-avatar-wrap {
       position: relative;
@@ -110,7 +106,7 @@
       z-index: 10;
     }
     .full-subtitle {
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 8px 16px;
       border-radius: 16px;
@@ -121,7 +117,7 @@
       backdrop-filter: blur(6px);
     }
 
-    /* Common Header & UI for Office Screen */
+    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
@@ -140,21 +136,22 @@
       font-size: 18px; width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
     }
 
+    /* Hero */
     .hero {
-      position: relative; padding: 4px 16px 0; height: 225px;
+      position: relative; padding: 4px 16px 0; height: 215px;
       display: flex; align-items: flex-end; justify-content: center;
     }
     .greeting-box { position: absolute; top: 10px; left: 16px; z-index: 4; max-width: 145px; }
     .greeting-box p { font-size: 12px; color: #e0e7ff; }
     .greeting-box h2 { font-size: 20px; font-weight: 800; }
-    .status-line { margin-top: 12px; font-size: 11.5px; color: #cbd5e1; }
+    .status-line { margin-top: 10px; font-size: 11px; color: #cbd5e1; }
     .mini-wave { display: flex; align-items: center; gap: 3px; margin-top: 6px; height: 14px; }
     .mini-wave span { width: 3px; height: 5px; background: #c4b5fd; border-radius: 3px; }
     .mini-wave.active span { animation: eqWave 0.55s ease-in-out infinite alternate; }
     @keyframes eqWave { from { height: 4px; } to { height: 14px; background: #38bdf8; } }
 
     .energy-pill {
-      position: absolute; top: 12px; right: 16px; z-index: 4;
+      position: absolute; top: 10px; right: 16px; z-index: 4;
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 16px; padding: 6px 12px; text-align: center; cursor: pointer;
     }
@@ -163,41 +160,81 @@
 
     .character-wrap { position: relative; height: 100%; display: flex; align-items: flex-end; z-index: 2; }
     .character-wrap video, .character-wrap img {
-      height: 215px; max-width: 185px; object-fit: cover; border-radius: 20px;
+      height: 205px; max-width: 175px; object-fit: cover; border-radius: 20px;
       filter: drop-shadow(0 8px 20px rgba(99, 102, 241, 0.65));
     }
 
+    /* AI Office Agents */
     .office-title {
       font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #93c5fd;
-      text-transform: uppercase; padding: 6px 16px 4px; display: flex; justify-content: space-between;
+      text-transform: uppercase; padding: 4px 16px 4px; display: flex; justify-content: space-between;
     }
-    .agents-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; padding: 0 14px 8px; }
+    .agents-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 14px 8px; }
     .agent-card {
       background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+      border-radius: 14px; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
     }
     .agent-card.active {
       border-color: #38bdf8;
       background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
     }
-    .agent-top { display: flex; justify-content: space-between; font-size: 18px; }
+    .agent-top { display: flex; justify-content: space-between; font-size: 16px; }
     .agent-dot { width: 7px; height: 7px; border-radius: 50%; background: #475569; }
     .agent-card.active .agent-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-    .agent-card strong { font-size: 12.5px; }
-    .agent-card small { font-size: 10px; color: #94a3b8; }
+    .agent-card strong { font-size: 12px; }
+    .agent-card small { font-size: 9.5px; color: #94a3b8; }
 
+    /* Info Cards Row (Tasks/Notes, Mood, Date) */
     .cards-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 8px; }
     .glass-card {
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(37, 99, 235, 0.2));
       border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; padding: 8px 10px; cursor: pointer;
     }
     .glass-card small { font-size: 10px; color: #dbeafe; }
-    .glass-card strong { display: block; font-size: 14px; margin-top: 2px; }
+    .glass-card strong { display: block; font-size: 13.5px; margin-top: 2px; }
+
+    /* Video Prompt Copy Box */
+    .prompt-box {
+      display: none;
+      margin: 0 14px 8px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+    }
+    .prompt-box.show { display: block; }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .copy-btn {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .prompt-text {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      line-height: 1.4;
+      max-height: 75px;
+      overflow-y: auto;
+      user-select: all;
+    }
 
     .reply-line {
       margin: 0 14px 8px; padding: 8px 12px; background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(165, 180, 252, 0.24); border-radius: 14px;
-      font-size: 12px; max-height: 60px; overflow-y: auto; line-height: 1.4;
+      font-size: 12px; max-height: 54px; overflow-y: auto; line-height: 1.4;
     }
 
     .search-pill {
@@ -249,7 +286,7 @@
       <div class="greeting-box">
         <p id="greetTime">Good evening,</p>
         <h2>Golap</h2>
-        <div class="status-line" id="statusText">Mic chap diye<br>LIVE shuru koro</div>
+        <div class="status-line" id="statusText">Mic chap diye<br>"Hey Sitara" bolo</div>
         <div class="mini-wave" id="miniWave"><span></span><span></span><span></span><span></span></div>
       </div>
 
@@ -272,7 +309,7 @@
       <div class="agent-card" id="agent-movie" onclick="activateAgent('movie')">
         <div class="agent-top">🎬 <span class="agent-dot"></span></div>
         <strong>3D Movie Agent</strong>
-        <small>Story & Video Prompt</small>
+        <small>Script & Video Prompt</small>
       </div>
       <div class="agent-card" id="agent-publish" onclick="activateAgent('publish')">
         <div class="agent-top">📅 <span class="agent-dot"></span></div>
@@ -292,12 +329,24 @@
     </div>
 
     <div class="cards-row">
-      <div class="glass-card"><small>Voice</small><strong>Aoede</strong></div>
+      <div class="glass-card" onclick="viewTasks()">
+        <small>Notes / Tasks</small>
+        <strong>📝 <span id="taskCount">0</span></strong>
+      </div>
       <div class="glass-card"><small>Aaj</small><strong id="todayDate">--</strong></div>
       <div class="glass-card" onclick="viewMemories()"><small>Mood</small><strong id="moodText">Khush</strong></div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! "Full screen" বললে পুরো স্ক্রিনে সিতারা চলে আসবে, আর "Dashboard kholo" বললে এই পেজে ফিরে আসবে।</div>
+    <!-- VIDEO PROMPT COPY BOX -->
+    <div class="prompt-box" id="promptBox">
+      <div class="prompt-head">
+        <span>🎬 AI Video Prompt (PixVerse / Veo)</span>
+        <button class="copy-btn" onclick="copyVideoPrompt()">Copy</button>
+      </div>
+      <div class="prompt-text" id="promptText"></div>
+    </div>
+
+    <div class="reply-line" id="replyBox">নমস্কার! "Hey Sitara" বলে কথা শুরু করো। ভিডিও বানাতে বললে নিচে কপি করার প্রম্পট বক্স খুলে যাবে!</div>
 
     <div class="search-pill">
       <button class="left-dot-btn" onclick="toggleLiveSession()">✨</button>
@@ -314,7 +363,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 2: FULL SCREEN (VIDEO STYLE) -->
+  <!-- SCREEN 2: FULL SCREEN (FOCUS MODE) -->
   <div class="full-screen-view">
     <div class="full-top-bar">
       <button class="full-pill" onclick="setScreenMode('office')">← Dashboard</button>
@@ -350,11 +399,8 @@
     let micStream = null, micProcessor = null, nextPlayTime = 0, activeSources = [];
 
     function setScreenMode(mode) {
-      if (mode === 'full') {
-        document.body.classList.add('full-mode');
-      } else {
-        document.body.classList.remove('full-mode');
-      }
+      if (mode === 'full') document.body.classList.add('full-mode');
+      else document.body.classList.remove('full-mode');
     }
 
     function setSpeakingUI(isSpeaking, text) {
@@ -377,6 +423,44 @@
     function setReplyText(msg) {
       document.getElementById('replyBox').innerText = msg;
       document.getElementById('fullReplyBox').innerText = msg;
+    }
+
+    // Video Prompt Copy Box
+    function showVideoPrompt(promptStr) {
+      document.getElementById('promptText').innerText = promptStr;
+      document.getElementById('promptBox').classList.add('show');
+      setScreenMode('office'); // Show dashboard so user can copy easily
+      setReplyText("ভিডিও প্রম্পট তৈরি! উপরের Copy বাটনে ক্লিক করে PixVerse বা Veo-তে পেস্ট করো।");
+    }
+
+    function copyVideoPrompt() {
+      const text = document.getElementById('promptText').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Prompt copy hoye geche! Ebar PixVerse / Veo app-e giye paste koro.");
+      }).catch(() => {
+        prompt("Nicher text-ta copy kore nao:", text);
+      });
+    }
+
+    // Tasks / Meeting Notes
+    function getTasks() {
+      try { return JSON.parse(localStorage.getItem('sitara_tasks') || '[]'); } catch { return []; }
+    }
+    function saveTaskItem(task) {
+      const tasks = getTasks();
+      const timeStr = new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+      tasks.unshift(`[${timeStr}] ${task}`);
+      if (tasks.length > 25) tasks.pop();
+      localStorage.setItem('sitara_tasks', JSON.stringify(tasks));
+      document.getElementById('taskCount').innerText = tasks.length;
+    }
+    function viewTasks() {
+      const tasks = getTasks();
+      if (tasks.length === 0) alert("Ekhono kono Task ba Meeting Note save hoyni.");
+      else if (confirm("তোমার Tasks / Notes:\n\n" + tasks.join("\n") + "\n\n(সব মুছতে OK, রাখতে Cancel)")) {
+        localStorage.removeItem('sitara_tasks');
+        document.getElementById('taskCount').innerText = 0;
+      }
     }
 
     const AGENT_INFO = {
@@ -437,6 +521,7 @@
     document.getElementById('greetTime').innerText = hr < 12 ? 'Good morning,' : hr < 17 ? 'Good afternoon,' : 'Good evening,';
     document.getElementById('todayDate').innerText = now.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
     document.getElementById('memCount').innerText = getMemories().length;
+    document.getElementById('taskCount').innerText = getTasks().length;
 
     function setApiKey() {
       const key = prompt('Tomar Gemini API Key dao:', localStorage.getItem('gemini_key') || '');
@@ -500,7 +585,9 @@
       if (!apiKey) { setApiKey(); return; }
       setReplyText('কানেক্ট হচ্ছে...');
       const memories = getMemories();
+      const tasks = getTasks();
       const memoryText = memories.length > 0 ? "\nমনে থাকা আগের কথা:\n" + memories.join("\n") : "";
+      const taskText = tasks.length > 0 ? "\nসেভ করা টাস্ক/নোটস:\n" + tasks.join("\n") : "";
 
       try {
         inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
@@ -520,16 +607,28 @@
               systemInstruction: {
                 parts: [{
                   text: `তোমার নাম সিতারা। তুমি গোলাপের পার্সোনাল এআই ও কাছের বন্ধু। সবসময় ১ থেকে ২ লাইনে খুব ফাস্ট ও মিষ্টি বাংলায় উত্তর দেবে।
-- "Full screen" বা "Focus mode" বললে 'switchScreen' দিয়ে 'full' চালু করবে।
-- "Dashboard kholo", "Office" বা "আগের পেজ" বললে 'switchScreen' দিয়ে 'office' চালু করবে।
-- প্রয়োজন মতো 'updateMood', 'saveMemory', 'switchAgent' ও অ্যাপ কন্ট্রোল টুল ব্যবহার করবে।${memoryText}`
+- ওয়েক ওয়ার্ড: "Hey Sitara" বা "হেই সিতারা" বললে বলবে "হ্যাঁ বস, বলো আমি শুনছি!"
+- স্ক্রিন: "Full screen" / "Focus mode" বললে 'switchScreen' দিয়ে 'full' এবং "Dashboard kholo" / "Office" বললে 'office' চালু করবে।
+- ভিডিও বানানো: গোলাপ যদি ভিডিও বানাতে বলে, তাহলে 'showVideoPrompt' টুল কল করে PixVerse বা Veo-র জন্য দারুণ একটা ইংরেজি AI video prompt দিয়ে দেবে (এবং মুখে বলবে প্রম্পট তৈরি হয়ে গেছে, Copy করে ভিডিও বানিয়ে নাও)।
+- মিটিং নোট বা কাজ: কোনো টাস্ক বা নোট মনে রাখতে বললে 'saveTask' টুল কল করবে।
+- প্রয়োজন মতো 'updateMood', 'saveMemory', 'switchAgent' ও অ্যাপ কন্ট্রোল টুল ব্যবহার করবে।${memoryText}${taskText}`
                 }]
               },
               tools: [{
                 functionDeclarations: [
                   {
+                    name: "showVideoPrompt",
+                    description: "ভিডিও বানানোর জন্য ইংরেজি AI Video Prompt তৈরি করে স্ক্রিনের কপি বক্সে দেখায়।",
+                    parameters: { type: "OBJECT", properties: { prompt: { type: "STRING", description: "Detailed English video generation prompt" } }, required: ["prompt"] }
+                  },
+                  {
+                    name: "saveTask",
+                    description: "দৈনন্দিন কাজ বা মিটিং নোট সেভ করে।",
+                    parameters: { type: "OBJECT", properties: { task: { type: "STRING" } }, required: ["task"] }
+                  },
+                  {
                     name: "switchScreen",
-                    description: "স্ক্রিন বদলায়: 'office' (ড্যাশবোর্ড) বা 'full' (ফুল স্ক্রিন)।",
+                    description: "স্ক্রিন বদলায়: 'office' বা 'full'।",
                     parameters: { type: "OBJECT", properties: { screen: { type: "STRING", enum: ["office", "full"] } }, required: ["screen"] }
                   },
                   {
@@ -567,18 +666,12 @@
           document.getElementById('fullLiveBadge').classList.add('on');
           document.getElementById('fullLiveBadge').innerText = 'LIVE';
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          setReplyText('লাইভ চালু! "Full screen" বা "Dashboard kholo" বলো।');
+          setReplyText('লাইভ চালু! "Hey Sitara" বলো অথবা ভিডিও বানাতে বলো।');
 
-          // Fast low-noise mic setup
           micStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
-            }
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
           });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
-          // 1024 buffer for super fast response
           micProcessor = inputAudioCtx.createScriptProcessor(1024, 1, 1);
           micProcessor.onaudioprocess = (e) => {
             if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
@@ -597,7 +690,13 @@
           if (msg.toolCall && msg.toolCall.functionCalls) {
             for (const fc of msg.toolCall.functionCalls) {
               let resultMsg = "Done";
-              if (fc.name === 'switchScreen') {
+              if (fc.name === 'showVideoPrompt') {
+                showVideoPrompt(fc.args?.prompt || '');
+                resultMsg = "Video prompt displayed on screen with Copy button.";
+              } else if (fc.name === 'saveTask') {
+                if (fc.args?.task) saveTaskItem(fc.args.task);
+                resultMsg = "Task saved.";
+              } else if (fc.name === 'switchScreen') {
                 setScreenMode(fc.args?.screen || 'office');
                 resultMsg = `Switched to ${fc.args?.screen} screen.`;
               } else if (fc.name === 'switchAgent') highlightAgent(fc.args?.agent);
