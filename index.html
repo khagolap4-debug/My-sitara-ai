@@ -201,7 +201,7 @@
       <div class="popup-text" id="emailText"></div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! "Morning Briefing" বললে আবহাওয়া ও টাস্ক শোনাবে, আর যেকোনো Agent-এ ট্যাপ করলেই কাজ শুরু হবে!</div>
+    <div class="reply-line" id="replyBox">নমস্কার! Mic বাটনে চাপলেই ক্যামেরা দিয়ে তোমাকে দেখে সিতারা ও ৪টি এজেন্ট নিজে থেকেই কথা বলা শুরু করবে!</div>
 
     <div class="search-pill">
       <button class="left-dot-btn" onclick="sendMorningBriefing()" title="Morning Briefing">☀️</button>
@@ -306,6 +306,48 @@
       else setReplyText(`আবহাওয়া: ${currentWeather} | টাস্ক: ${tasks.length}টি। LIVE চালু করে ☀️ বাটনে চাপো।`);
     }
 
+    // Auto Camera Greeting (1-second snapshot, then camera turns OFF)
+    async function sendCameraGreeting() {
+      try {
+        const camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        const videoEl = document.createElement('video');
+        videoEl.srcObject = camStream;
+        videoEl.playsInline = true;
+        await videoEl.play();
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+        const base64Image = canvas.toDataURL('image/jpeg', 0.6).split(',')[1];
+        // Immediately stop camera for privacy & battery
+        camStream.getTracks().forEach(t => t.stop());
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            realtimeInput: {
+              mediaChunks: [{ mimeType: "image/jpeg", data: base64Image }]
+            }
+          }));
+          ws.send(JSON.stringify({
+            clientContent: {
+              turns: [{
+                role: "user",
+                parts: [{
+                  text: "আমি এইমাত্র সিতারা ওপেন করেছি। আমার ছবি দেখে তুমি নিজে থেকেই মিষ্টি বাংলায় আমাকে greeting দাও এবং আমার ৪টি AI Agent (Movie, Publishing, DM, Calls)-এর হয়ে খুব ছোট করে মর্নিং মিটিং শুরু করো।"
+                }]
+              }],
+              turnComplete: true
+            }
+          }));
+        }
+      } catch (err) {
+        console.log("Camera allow kora hoyni:", err);
+      }
+    }
+
     // Voiceprint Lock
     function setupVoiceLock() {
       const saved = localStorage.getItem('sitara_voice_owner');
@@ -386,7 +428,7 @@
       }
     }
 
-    // FIXED: Detailed AI Team Agents
+    // AI Team Agents
     const AGENT_INFO = {
       movie: {
         title: "3D Movie Agent",
@@ -560,7 +602,7 @@
           ['micBtn', 'fullMicBtn'].forEach(id => document.getElementById(id).classList.add('listening'));
           ['liveBadge', 'fullLiveBadge'].forEach(id => { const el = document.getElementById(id); el.classList.add('on'); el.innerText = 'LIVE'; });
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          setReplyText('লাইভ চালু! যেকোনো Agent-কে কাজ দাও বা নম্বর বলে কল করো।');
+          setReplyText('লাইভ চালু! সিতারা ক্যামেরা দিয়ে তোমাকে দেখছে...');
 
           micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
@@ -571,6 +613,9 @@
           };
           micSource.connect(micProcessor);
           micProcessor.connect(inputAudioCtx.destination);
+
+          // Trigger proactive camera greeting right after opening Live session
+          setTimeout(() => sendCameraGreeting(), 700);
         };
 
         ws.onmessage = async (event) => {
@@ -599,7 +644,6 @@
               else if (fc.name === 'scrollDown') triggerMacro('scrolldown', 'নিচে স্ক্রল করে দিচ্ছি।');
               else if (fc.name === 'nextSong') triggerMacro('nextsong', 'পরের গান চালিয়ে দিচ্ছি।');
               else if (fc.name === 'makeCall') {
-                // FIXED: Direct tel: link for 10+ digit numbers, MacroDroid for names
                 const target = (fc.args?.target || "").trim();
                 const onlyDigits = target.replace(/[^0-9+]/g, '');
                 if (onlyDigits.length >= 10) {
