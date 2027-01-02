@@ -297,7 +297,7 @@
       <div class="glass-card" onclick="viewMemories()"><small>Mood</small><strong id="moodText">Khush</strong></div>
     </div>
 
-    <div class="reply-line" id="replyBox">নমস্কার! "Focus mode" বা "Full screen" বললে পুরো স্ক্রিনে সিতারা চলে আসবে, আর "Office" বললে এই পেজে ফিরে আসবে।</div>
+    <div class="reply-line" id="replyBox">নমস্কার! "Full screen" বললে পুরো স্ক্রিনে সিতারা চলে আসবে, আর "Dashboard kholo" বললে এই পেজে ফিরে আসবে।</div>
 
     <div class="search-pill">
       <button class="left-dot-btn" onclick="toggleLiveSession()">✨</button>
@@ -317,7 +317,7 @@
   <!-- SCREEN 2: FULL SCREEN (VIDEO STYLE) -->
   <div class="full-screen-view">
     <div class="full-top-bar">
-      <button class="full-pill" onclick="setScreenMode('office')">← Office</button>
+      <button class="full-pill" onclick="setScreenMode('office')">← Dashboard</button>
       <span class="live-badge" id="fullLiveBadge">OFF</span>
     </div>
 
@@ -327,7 +327,7 @@
     </div>
 
     <div class="full-bottom">
-      <div class="full-subtitle" id="fullReplyBox">সিতারা শুনছে... "Office-e jao" বললে ড্যাশবোর্ডে ফিরে যাবে।</div>
+      <div class="full-subtitle" id="fullReplyBox">সিতারা শুনছে... "Dashboard kholo" বললে ড্যাশবোর্ডে ফিরে যাবে।</div>
       <button class="mic-fab" id="fullMicBtn" onclick="toggleLiveSession()" style="margin-top:0;">🎤</button>
     </div>
   </div>
@@ -358,10 +358,8 @@
     }
 
     function setSpeakingUI(isSpeaking, text) {
-      // Office screen avatar
       const idleVid = document.getElementById('sitaraIdle');
       const talkGif = document.getElementById('sitaraTalk');
-      // Full screen avatar
       const fIdle = document.getElementById('fullIdle');
       const fTalk = document.getElementById('fullTalk');
 
@@ -521,20 +519,17 @@
               },
               systemInstruction: {
                 parts: [{
-                  text: `তোমার নাম সিতারা। তুমি গোলাপের পার্সোনাল এআই অ্যাসিস্ট্যান্ট ও কাছের বন্ধু। সব সময় সহজ ও মিষ্টি বাংলায় ছোট করে কথা বলবে।
-
-স্ক্রিন পরিবর্তনের নিয়ম (খুব জরুরি):
-- গোলাপ যদি "Full screen", "Focus mode", "Zara mode" বা শুধু তোমার সাথে কথা বলার মোড চায়, তাহলে 'switchScreen' টুল দিয়ে 'full' চালু করবে।
-- গোলাপ যদি "Office", "Dashboard", "আগের পেজ" বা এজেন্টদের স্ক্রিনে ফিরতে বলে, তাহলে 'switchScreen' টুল দিয়ে 'office' চালু করবে।
-
-এছাড়াও অনুভূতি বুঝে 'updateMood', গুরুত্বপূর্ণ কথা 'saveMemory', এজেন্ট বদলাতে 'switchAgent', এবং অ্যাপ খুলতে YouTube/Facebook/Instagram/scroll/nextsong/call টুল ব্যবহার করবে।${memoryText}`
+                  text: `তোমার নাম সিতারা। তুমি গোলাপের পার্সোনাল এআই ও কাছের বন্ধু। সবসময় ১ থেকে ২ লাইনে খুব ফাস্ট ও মিষ্টি বাংলায় উত্তর দেবে।
+- "Full screen" বা "Focus mode" বললে 'switchScreen' দিয়ে 'full' চালু করবে।
+- "Dashboard kholo", "Office" বা "আগের পেজ" বললে 'switchScreen' দিয়ে 'office' চালু করবে।
+- প্রয়োজন মতো 'updateMood', 'saveMemory', 'switchAgent' ও অ্যাপ কন্ট্রোল টুল ব্যবহার করবে।${memoryText}`
                 }]
               },
               tools: [{
                 functionDeclarations: [
                   {
                     name: "switchScreen",
-                    description: "স্ক্রিন পরিবর্তন করে: 'office' (ড্যাশবোর্ড) অথবা 'full' (ফুল স্ক্রিন অবতার মোড)।",
+                    description: "স্ক্রিন বদলায়: 'office' (ড্যাশবোর্ড) বা 'full' (ফুল স্ক্রিন)।",
                     parameters: { type: "OBJECT", properties: { screen: { type: "STRING", enum: ["office", "full"] } }, required: ["screen"] }
                   },
                   {
@@ -544,7 +539,7 @@
                   },
                   {
                     name: "updateMood",
-                    description: "গোলাপের মুড আপডেট করে।",
+                    description: "মুড আপডেট করে।",
                     parameters: { type: "OBJECT", properties: { mood: { type: "STRING", enum: ["happy", "sad", "angry", "calm"] }, label: { type: "STRING" } }, required: ["mood", "label"] }
                   },
                   {
@@ -572,11 +567,19 @@
           document.getElementById('fullLiveBadge').classList.add('on');
           document.getElementById('fullLiveBadge').innerText = 'LIVE';
           setSpeakingUI(false, 'Live: Sun rahi hai...');
-          setReplyText('লাইভ চালু! "Full screen" বা "Office" বলো।');
+          setReplyText('লাইভ চালু! "Full screen" বা "Dashboard kholo" বলো।');
 
-          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          // Fast low-noise mic setup
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
           const micSource = inputAudioCtx.createMediaStreamSource(micStream);
-          micProcessor = inputAudioCtx.createScriptProcessor(4096, 1, 1);
+          // 1024 buffer for super fast response
+          micProcessor = inputAudioCtx.createScriptProcessor(1024, 1, 1);
           micProcessor.onaudioprocess = (e) => {
             if (!isLive || !ws || ws.readyState !== WebSocket.OPEN) return;
             ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: floatTo16BitPCMBase64(e.inputBuffer.getChannelData(0)) }] } }));
